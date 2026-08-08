@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>КТО ШПИОН?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+--primary: #6366f1; --primary-dark: #4f46e5; --primary-light: #818cf8;
+--secondary: #ec4899; --secondary-dark: #db2777;
+--bg: #0f172a; --surface: #1e293b; --surface-hover: #283548; --surface-light: #334155;
+--text: #f8fafc; --text-dim: #94a3b8; --text-muted: #64748b;
+--success: #22c55e; --success-dark: #16a34a; --danger: #ef4444; --danger-dark: #dc2626;
+--warning: #f59e0b; --warning-dark: #d97706; --border: #334155;
+--shadow-sm: 0 1px 2px rgba(0,0,0,0.3); --shadow: 0 4px 6px rgba(0,0,0,0.3);
+--shadow-lg: 0 10px 25px rgba(0,0,0,0.4); --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+--radius: 12px; --radius-lg: 16px; --transition: all 0.2s ease;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; -webkit-tap-highlight-color: transparent; }
+html, body { background-color: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body { display: flex; flex-direction: column; }
+.screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; width: 100%; opacity: 0; transform: translateY(15px); transition: opacity 0.35s ease, transform 0.35s ease; }
+.screen.active { display: flex; opacity: 1; transform: translateY(0); }
+.screen-content { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; }
+.title { font-size: 2.8rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2; }
+.subtitle { font-size: 1.15rem; color: var(--text-dim); text-align: center; margin-bottom: 2rem; line-height: 1.6; max-width: 360px; }
+.section-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; text-align: center; width: 100%; }
+.section-subtitle { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem; text-align: center; }
+.btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 16px 32px; font-size: 1.1rem; font-weight: 700; border-radius: var(--radius); cursor: pointer; transition: var(--transition); width: 100%; max-width: 320px; margin-top: 12px; box-shadow: var(--shadow), 0 0 15px rgba(99, 102, 241, 0.2); }
+.btn:active { transform: scale(0.97); }
+.btn-secondary { background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
+.btn-danger { background: linear-gradient(135deg, var(--danger), var(--danger-dark)); }
+.btn-small { padding: 10px 20px; font-size: 0.95rem; width: auto; margin: 0 6px; }
+.btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+input[type="text"], input[type="password"] { width: 100%; padding: 12px 14px; background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 1rem; outline: none; }
+input[type="text"]:focus, input[type="password"]:focus { border-color: var(--primary); }
+.generation-selector { display: flex; gap: 8px; width: 100%; margin-bottom: 12px; }
+.generation-btn { flex: 1; padding: 11px 6px; background: var(--surface); border: 2px solid var(--border); color: var(--text-dim); border-radius: var(--radius); cursor: pointer; text-align: center; font-weight: 600; font-size: 0.82rem; }
+.generation-btn.active { border-color: var(--primary); color: white; background: rgba(99, 102, 241, 0.1); }
+.generation-status { min-height: 1.4em; color: var(--text-dim); font-size: 0.85rem; text-align: center; margin: 8px 0; }
+.setting-group { width: 100%; margin-bottom: 14px; }
+.setting-options { display: flex; gap: 8px; width: 100%; }
+.setting-option { flex: 1; padding: 10px 6px; background: var(--surface); border: 2px solid var(--border); color: var(--text-dim); border-radius: var(--radius); cursor: pointer; text-align: center; font-weight: 600; font-size: 0.8rem; }
+.setting-option.active { border-color: var(--primary); color: white; background: rgba(99, 102, 241, 0.1); }
+.player-list { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-bottom: 12px; }
+.player-row { display: flex; gap: 10px; align-items: center; }
+.player-input { flex: 1; }
+.remove-btn { background: transparent; border: 2px solid var(--danger); color: var(--danger); font-size: 1.1rem; cursor: pointer; padding: 10px 12px; border-radius: var(--radius); line-height: 1; }
+.remove-btn:hover { background: var(--danger); color: white; }
+.add-player-btn { background: var(--surface); border: 2px dashed var(--border); color: var(--text-dim); padding: 12px; border-radius: var(--radius); cursor: pointer; width: 100%; text-align: center; font-weight: 500; margin-bottom: 8px; }
+.add-player-btn:hover { border-color: var(--primary); color: var(--primary); }
+.mode-selector { display: flex; gap: 8px; margin-bottom: 24px; width: 100%; }
+.mode-btn { flex: 1; padding: 14px 8px; background: var(--surface); border: 2px solid var(--border); color: var(--text-dim); border-radius: var(--radius); cursor: pointer; text-align: center; font-weight: 600; font-size: 0.9rem; transition: var(--transition); }
+.mode-btn.active { border-color: var(--primary); color: white; background: rgba(99, 102, 241, 0.1); }
+.mode-btn .mode-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+.categories-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-bottom: 20px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
+.category-item { display: flex; align-items: center; gap: 8px; background: var(--surface); padding: 10px 12px; border-radius: var(--radius); cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+.category-item.selected { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); }
+.category-item input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.category-item label { font-size: 0.9rem; cursor: pointer; color: var(--text-dim); flex: 1; }
+.category-item.selected label { color: var(--text); }
+.scoreboard { position: fixed; top: 0; left: 0; width: 100%; background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(12px); padding: 10px 16px; z-index: 100; border-bottom: 1px solid var(--border); display: none; justify-content: space-around; overflow-x: auto; gap: 8px; }
+.scoreboard.visible { display: flex; }
+.player-score { text-align: center; font-size: 0.75rem; min-width: 55px; padding: 4px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.player-score .score-name { display: block; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70px; }
+.player-score .score-value { display: block; font-weight: 900; font-size: 1.2rem; color: var(--primary); }
+.card-scene { perspective: 1000px; width: 100%; max-width: 320px; height: 420px; margin: 20px auto; }
+.card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+.card.flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px; box-shadow: var(--shadow-lg); border: 2px solid var(--border); }
+.card-front { background: linear-gradient(145deg, var(--surface), #252f42); }
+.card-back { background: linear-gradient(145deg, var(--primary), var(--secondary)); transform: rotateY(180deg); text-align: center; }
+.card-icon { font-size: 4rem; margin-bottom: 24px; }
+.card-hint { font-size: 1.1rem; color: var(--text-dim); text-align: center; }
+.card-text { font-size: 1.4rem; font-weight: 800; line-height: 1.4; color: white; }
+.card-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px; opacity: 0.8; margin-bottom: 12px; }
+.timer-container { text-align: center; margin: 16px 0; }
+.timer-display { font-size: 4rem; font-weight: 900; color: var(--text); line-height: 1; }
+.timer-display.warning { color: var(--warning); }
+.timer-display.danger { color: var(--danger); animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+.timer-bar { width: 100%; max-width: 300px; height: 6px; background: var(--surface); border-radius: 3px; margin: 12px auto; overflow: hidden; }
+.timer-bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 3px; transition: width 1s linear; }
+.timeout-message { color: var(--danger); font-size: 1.4rem; font-weight: 800; text-align: center; margin: 16px 0; display: none; }
+.results-grid { display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; margin-bottom: 20px; }
+.result-card { background: var(--surface); padding: 18px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+.result-card h4 { color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 8px; }
+.result-card p { color: var(--text); font-weight: 700; font-size: 1.15rem; line-height: 1.4; }
+.spy-reveal { text-align: center; margin-bottom: 20px; }
+.spy-reveal .spy-name { color: var(--danger); font-size: 1.8rem; font-weight: 900; }
+.special-round-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 16px; }
+.special-round-badge.no-spy { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+.special-round-badge.all-spies { background: rgba(236, 72, 153, 0.15); color: var(--secondary); }
+.outcomes-grid { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; max-width: 400px; }
+.outcome-btn { padding: 14px; border-radius: var(--radius); border: 2px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.95rem; font-weight: 600; cursor: pointer; text-align: center; transition: var(--transition); }
+.outcome-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+.final-scores { width: 100%; max-width: 400px; margin-bottom: 24px; }
+.score-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: var(--surface); border-radius: var(--radius); margin-bottom: 8px; border: 1px solid var(--border); }
+.score-row.winner { background: rgba(99, 102, 241, 0.1); border-color: var(--primary); }
+.score-row .score-rank { font-weight: 900; font-size: 1.2rem; color: var(--primary); min-width: 40px; }
+.score-row .score-player-name { flex: 1; font-weight: 600; padding: 0 12px; text-align: left; }
+.score-row .score-final { font-weight: 900; font-size: 1.3rem; color: var(--primary); }
+.quit-btn { position: fixed; bottom: 12px; right: 12px; opacity: 0.25; font-size: 0.7rem; padding: 6px 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); border-radius: 6px; cursor: pointer; z-index: 200; display: none; transition: var(--transition); }
+.quit-btn:hover { opacity: 1; color: var(--danger); border-color: var(--danger); }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; z-index: 1000; }
+.modal-overlay.active { display: flex; }
+.modal-content { background: var(--surface); padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 320px; width: 90%; border: 1px solid var(--border); }
+.pass-icon { font-size: 5rem; margin-bottom: 20px; }
+.hint-text { font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 16px; }
+.viewer-name { font-size: 1.3rem; text-align: center; margin-bottom: 8px; }
+.viewer-name strong { color: var(--primary); font-size: 1.5rem; display: block; margin-top: 4px; }
+.round-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--text-dim); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px; }
+@media (max-width: 420px) {
+    .screen { padding: 16px; }
+    .title { font-size: 2.35rem; }
+    .mode-selector, .generation-selector { gap: 5px; }
+    .mode-btn { padding: 10px 4px; font-size: 0.76rem; }
+    .mode-btn .mode-icon { font-size: 1.25rem; }
+    .setting-options { flex-wrap: wrap; }
+    .setting-option { flex: 1 1 calc(50% - 8px); min-width: 0; }
+    .card-scene { height: min(420px, 58vh); }
+    .card-text { font-size: 1.2rem; }
+    .timer-display { font-size: 3.4rem; }
+}
+</style>
+</head>
+<body>
+<div id="scoreboard" class="scoreboard"></div>
+<button class="quit-btn" id="quit-btn" onclick="app.showQuitModal()">Закончить</button>
+<div id="quit-modal" class="modal-overlay" onclick="if(event.target===this)app.hideQuitModal()">
+<div class="modal-content">
+<h3>Закончить игру?</h3>
+<p>Текущий прогресс будет потерян.</p>
+<div class="btn-group">
+<button class="btn btn-danger btn-small" onclick="app.forceQuit()">Да, выйти</button>
+<button class="btn btn-secondary btn-small" onclick="app.hideQuitModal()">Нет</button>
+</div>
+</div>
+</div>
+
+<div id="screen-intro" class="screen active">
+<div class="screen-content">
+<div style="font-size: 4rem; margin-bottom: 16px;">🕵️</div>
+<h1 class="title">КТО ШПИОН?</h1>
+<p class="subtitle">Один из вас получил немного другую информацию.<br>Но никто не знает, кто именно.<br>Даже сам шпион.</p>
+<button class="btn" onclick="app.goToSetup()">Начать игру</button>
+</div>
+</div>
+
+<div id="screen-setup" class="screen">
+<div class="screen-content">
+<h2 class="section-title">Настройки игры</h2>
+<p class="section-subtitle">Режим игры</p>
+<div class="mode-selector">
+<div class="mode-btn active" onclick="app.setMode('locations')" id="btn-locations"><span class="mode-icon">📍</span>Локации</div>
+<div class="mode-btn" onclick="app.setMode('phrases')" id="btn-phrases"><span class="mode-icon">🔗</span>Словосочетания</div>
+<div class="mode-btn" onclick="app.setMode('situations')" id="btn-situations"><span class="mode-icon">🎭</span>Ситуации</div>
+</div>
+<p class="section-subtitle">Источник контента</p>
+<div class="generation-selector">
+<div class="generation-btn" onclick="app.setGenerationMode('offline')" id="btn-generation-offline">📴 Офлайн</div>
+<div class="generation-btn" onclick="app.setGenerationMode('online')" id="btn-generation-online">🌐 Онлайн</div>
+</div>
+<div class="setting-group">
+<p class="section-subtitle">Карточка шпиона</p>
+<div class="setting-options">
+<div class="setting-option active" onclick="app.setSpyCardMode('spy-only')" id="btn-spy-only">🕵️ Ты шпион</div>
+<div class="setting-option" onclick="app.setSpyCardMode('different-card')" id="btn-different-card">🎭 Отличающаяся карточка</div>
+</div>
+</div>
+<div class="setting-group">
+<p class="section-subtitle">Сложность</p>
+<div class="setting-options">
+<div class="setting-option" onclick="app.setDifficulty('easy')" id="btn-difficulty-easy">🟢 Легко</div>
+<div class="setting-option active" onclick="app.setDifficulty('normal')" id="btn-difficulty-normal">🟡 Нормально</div>
+<div class="setting-option" onclick="app.setDifficulty('hard')" id="btn-difficulty-hard">🔴 Сложно</div>
+<div class="setting-option" onclick="app.setDifficulty('random')" id="btn-difficulty-random">🎲 Случайно</div>
+</div>
+</div>
+<div class="generation-status" id="generation-status"></div>
+<p class="section-subtitle">Игроки (от 3 до 10)</p>
+<div class="player-list" id="player-list"></div>
+<button class="add-player-btn" id="btn-add-player" onclick="app.addPlayer()">+ Добавить игрока</button>
+<p class="section-subtitle">Активные категории</p>
+<div class="categories-grid" id="categories-grid"></div>
+<button class="btn" onclick="app.startGame()">Начать игру</button>
+</div>
+</div>
+
+<div id="screen-reveal" class="screen">
+<div class="screen-content">
+<div class="viewer-name">Сейчас смотрит:<br><strong id="current-viewer-name">...</strong></div>
+<div class="card-scene" onclick="app.flipCard()">
+<div class="card" id="game-card">
+<div class="card-face card-front">
+<div class="card-icon">🕵️</div>
+<div class="card-hint">Нажмите на карточку,<br>чтобы перевернуть</div>
+</div>
+<div class="card-face card-back">
+<div class="card-label" id="card-label">ВАША КАРТОЧКА</div>
+<div class="card-text" id="card-content">...</div>
+</div>
+</div>
+</div>
+<p class="hint-text" id="flip-hint">Нажмите на карточку</p>
+<button id="btn-hide-card" class="btn btn-secondary" style="display:none;" onclick="app.nextViewer()">Скрыть и передать</button>
+</div>
+</div>
+
+<div id="screen-pass" class="screen">
+<div class="screen-content">
+<div class="pass-icon">📱</div>
+<h2 class="section-title">Передайте устройство<br>следующему игроку</h2>
+<p class="subtitle">Не показывайте свою карточку другим!</p>
+<button class="btn" onclick="app.showNextCard()">Я готов</button>
+</div>
+</div>
+
+<div id="screen-discussion" class="screen" style="justify-content: flex-start; padding-top: 70px;">
+<div class="screen-content">
+<div class="round-badge"><span id="round-text">Раунд 1 из 5</span></div>
+<div class="timer-container">
+<div class="timer-display" id="timer">08:00</div>
+<div class="timer-bar"><div class="timer-bar-fill" id="timer-bar"></div></div>
+</div>
+<div id="timeout-msg" class="timeout-message">⏰ Время вышло! Голосуйте, кто шпион.</div>
+<div style="text-align: center; margin-bottom: 16px;">
+<p class="section-subtitle" style="margin-bottom: 4px;">Что произошло в раунде?</p>
+</div>
+<div class="outcomes-grid">
+<button class="outcome-btn" onclick="app.endRound('caught')">🎯 Шпиона поймали</button>
+<button class="outcome-btn" onclick="app.endRound('spy_guessed')">🔮 Шпион угадал сцену</button>
+<button class="outcome-btn" onclick="app.endRound('spy_wins')">🏆 Шпион выиграл</button>
+<button class="outcome-btn" onclick="app.endRound('no_spy_vote')">✅ Шпиона не было</button>
+<button class="outcome-btn" onclick="app.endRound('all_spies_vote')">👥 Все шпионы</button>
+</div>
+</div>
+</div>
+
+<div id="screen-results" class="screen" style="justify-content: flex-start; padding-top: 70px;">
+<div class="screen-content">
+<h2 class="section-title" id="results-title">Раскрытие</h2>
+<div id="special-badge-container"></div>
+<div id="results-content" style="width: 100%;"></div>
+<button class="btn" onclick="app.nextRound()" style="margin-top: 24px;" id="btn-next-round">Следующий раунд</button>
+</div>
+</div>
+
+<div id="screen-gameover" class="screen">
+<div class="screen-content">
+<div style="font-size: 3rem; margin-bottom: 12px;">🏆</div>
+<h1 class="title">Игра окончена!</h1>
+<div class="final-scores" id="final-scores"></div>
+<button class="btn" onclick="app.resetGame()">Новая игра</button>
+</div>
+</div>
+
+<script>
+const CONFIG = { GAME_TIME: 480, TOTAL_ROUNDS: 5, COOLDOWN_DURATION: 8, MIN_PLAYERS: 3, MAX_PLAYERS: 10, NO_SPY_CHANCE: 0.1, ALL_SPIES_CHANCE: 0.1, ABSURD_CHANCE: 0.1 };
+
+function agreeAdj(baseAdj, gender) {
+    if (gender === 'm') return baseAdj;
+    if (baseAdj.endsWith('ый')) {
+        return baseAdj.slice(0, -2) + (gender === 'f' ? 'ая' : 'ое');
+    }
+    if (baseAdj.endsWith('ий')) {
+        return baseAdj.slice(0, -2) + (gender === 'f' ? 'яя' : 'ее');
+    }
+    if (baseAdj.endsWith('ой')) {
+        return baseAdj.slice(0, -2) + (gender === 'f' ? 'ая' : 'ое');
+    }
+    return baseAdj;
+}
+
+function agreePart(basePart, gender) {
+    if (gender === 'm') return basePart;
+    if (basePart.endsWith('щийся')) return basePart.slice(0, -5) + (gender === 'f' ? 'щаяся' : 'щееся');
+    if (basePart.endsWith('щий')) return basePart.slice(0, -3) + (gender === 'f' ? 'щая' : 'щее');
+    if (basePart.endsWith('вший')) return basePart.slice(0, -4) + (gender === 'f' ? 'вшая' : 'вшее');
+    if (basePart.endsWith('тый')) return basePart.slice(0, -3) + (gender === 'f' ? 'тая' : 'тое');
+    if (basePart.endsWith('нный')) return basePart.slice(0, -4) + (gender === 'f' ? 'нная' : 'нное');
+    if (basePart.endsWith('ший')) return basePart.slice(0, -3) + (gender === 'f' ? 'шая' : 'шее');
+    if (basePart.endsWith('зший')) return basePart.slice(0, -4) + (gender === 'f' ? 'зшая' : 'зшее');
+    return basePart;
+}
+
+const DATABASE = {
+categories: [
+    {id:"history_people",name:"Исторические личности",enabled:true},{id:"scientists",name:"Учёные",enabled:true},{id:"actors",name:"Актёры",enabled:true},{id:"games",name:"Игры",enabled:true},{id:"internet",name:"Интернет",enabled:true},{id:"animals",name:"Животные",enabled:true},{id:"food",name:"Еда",enabled:true},{id:"space",name:"Космос",enabled:true},{id:"businessmen",name:"Бизнесмены",enabled:true},{id:"footballers",name:"Футболисты",enabled:true},{id:"musicians",name:"Музыканты",enabled:true},{id:"professions",name:"Профессии",enabled:true},{id:"transport",name:"Транспорт",enabled:true},{id:"nature",name:"Природа",enabled:true},{id:"buildings",name:"Здания, объекты и места",enabled:true},{id:"people",name:"Люди",enabled:true},{id:"objects",name:"Предметы",enabled:true},{id:"clothing",name:"Одежда",enabled:true},{id:"bloggers",name:"Блогеры",enabled:true},{id:"politicians",name:"Политики",enabled:true},{id:"philosophers",name:"Философы",enabled:true},{id:"history_events",name:"Исторические события",enabled:true},{id:"cartoon_chars",name:"Персонажи мультфильмов",enabled:true},{id:"geo",name:"Страны и города",enabled:true}
+],
+locations: [
+    {id:"c1",word:"Москва",prep:"в Москве",cat:"geo",group:"city"},{id:"c2",word:"Санкт-Петербург",prep:"в Санкт-Петербурге",cat:"geo",group:"city"},{id:"c3",word:"Минск",prep:"в Минске",cat:"geo",group:"city"},{id:"c4",word:"Киев",prep:"в Киеве",cat:"geo",group:"city"},
+    {id:"c5",word:"Париж",prep:"в Париже",cat:"geo",group:"city"},{id:"c6",word:"Лондон",prep:"в Лондоне",cat:"geo",group:"city"},{id:"c7",word:"Нью-Йорк",prep:"в Нью-Йорке",cat:"geo",group:"city"},{id:"c8",word:"Токио",prep:"в Токио",cat:"geo",group:"city"},
+    {id:"c9",word:"Берлин",prep:"в Берлине",cat:"geo",group:"city"},{id:"c10",word:"Рим",prep:"в Риме",cat:"geo",group:"city"},{id:"c11",word:"Мадрид",prep:"в Мадриде",cat:"geo",group:"city"},{id:"c12",word:"Пекин",prep:"в Пекине",cat:"geo",group:"city"},
+    {id:"c13",word:"Дели",prep:"в Дели",cat:"geo",group:"city"},{id:"c14",word:"Стамбул",prep:"в Стамбуле",cat:"geo",group:"city"},{id:"c15",word:"Дубай",prep:"в Дубае",cat:"geo",group:"city"},{id:"c16",word:"Сеул",prep:"в Сеуле",cat:"geo",group:"city"},
+    {id:"c17",word:"Бангкок",prep:"в Бангкоке",cat:"geo",group:"city"},{id:"c18",word:"Сингапур",prep:"в Сингапуре",cat:"geo",group:"city"},{id:"c19",word:"Сидней",prep:"в Сиднее",cat:"geo",group:"city"},{id:"c20",word:"Торонто",prep:"в Торонто",cat:"geo",group:"city"},
+    {id:"c21",word:"Ванкувер",prep:"в Ванкувере",cat:"geo",group:"city"},{id:"c22",word:"Чикаго",prep:"в Чикаго",cat:"geo",group:"city"},{id:"c23",word:"Лос-Анджелес",prep:"в Лос-Анджелесе",cat:"geo",group:"city"},{id:"c24",word:"Вашингтон",prep:"в Вашингтоне",cat:"geo",group:"city"},
+    {id:"c25",word:"Мехико",prep:"в Мехико",cat:"geo",group:"city"},{id:"c26",word:"Буэнос-Айрес",prep:"в Буэнос-Айресе",cat:"geo",group:"city"},{id:"c27",word:"Рио-де-Жанейро",prep:"в Рио-де-Жанейро",cat:"geo",group:"city"},{id:"c28",word:"Каир",prep:"в Каире",cat:"geo",group:"city"},
+    {id:"c29",word:"Кейптаун",prep:"в Кейптауне",cat:"geo",group:"city"},{id:"c30",word:"Найроби",prep:"в Найроби",cat:"geo",group:"city"},{id:"c31",word:"Лагос",prep:"в Лагосе",cat:"geo",group:"city"},{id:"c32",word:"Тегеран",prep:"в Тегеране",cat:"geo",group:"city"},
+    {id:"c33",word:"Эр-Рияд",prep:"в Эр-Рияде",cat:"geo",group:"city"},{id:"c34",word:"Тель-Авив",prep:"в Тель-Авиве",cat:"geo",group:"city"},{id:"c35",word:"Баку",prep:"в Баку",cat:"geo",group:"city"},{id:"c36",word:"Тбилиси",prep:"в Тбилиси",cat:"geo",group:"city"},
+    {id:"c37",word:"Ереван",prep:"в Ереване",cat:"geo",group:"city"},{id:"c38",word:"Астана",prep:"в Астане",cat:"geo",group:"city"},{id:"c39",word:"Ташкент",prep:"в Ташкенте",cat:"geo",group:"city"},{id:"c40",word:"Бишкек",prep:"в Бишкеке",cat:"geo",group:"city"},
+    {id:"c41",word:"Душанбе",prep:"в Душанбе",cat:"geo",group:"city"},{id:"c42",word:"Вильнюс",prep:"в Вильнюсе",cat:"geo",group:"city"},{id:"c43",word:"Рига",prep:"в Риге",cat:"geo",group:"city"},{id:"c44",word:"Таллин",prep:"в Таллине",cat:"geo",group:"city"},
+    {id:"c45",word:"Варшава",prep:"в Варшаве",cat:"geo",group:"city"},{id:"c46",word:"Прага",prep:"в Праге",cat:"geo",group:"city"},{id:"c47",word:"Вена",prep:"в Вене",cat:"geo",group:"city"},{id:"c48",word:"Будапешт",prep:"в Будапеште",cat:"geo",group:"city"},
+    {id:"c49",word:"Бухарест",prep:"в Бухаресте",cat:"geo",group:"city"},{id:"c50",word:"София",prep:"в Софии",cat:"geo",group:"city"},
+    {id:"co1",word:"Россия",prep:"в России",cat:"geo",group:"country"},{id:"co2",word:"Беларусь",prep:"в Беларуси",cat:"geo",group:"country"},{id:"co3",word:"Украина",prep:"в Украине",cat:"geo",group:"country"},{id:"co4",word:"Франция",prep:"во Франции",cat:"geo",group:"country"},
+    {id:"co5",word:"Великобритания",prep:"в Великобритании",cat:"geo",group:"country"},{id:"co6",word:"Германия",prep:"в Германии",cat:"geo",group:"country"},{id:"co7",word:"Италия",prep:"в Италии",cat:"geo",group:"country"},{id:"co8",word:"Испания",prep:"в Испании",cat:"geo",group:"country"},
+    {id:"co9",word:"Китай",prep:"в Китае",cat:"geo",group:"country"},{id:"co10",word:"Япония",prep:"в Японии",cat:"geo",group:"country"},{id:"co11",word:"Турция",prep:"в Турции",cat:"geo",group:"country"},{id:"co12",word:"ОАЭ",prep:"в ОАЭ",cat:"geo",group:"country"},
+    {id:"co13",word:"Южная Корея",prep:"в Южной Корее",cat:"geo",group:"country"},{id:"co14",word:"Таиланд",prep:"в Таиланде",cat:"geo",group:"country"},{id:"co15",word:"Сингапур",prep:"в Сингапуре",cat:"geo",group:"country"},{id:"co16",word:"Австралия",prep:"в Австралии",cat:"geo",group:"country"},
+    {id:"co17",word:"Канада",prep:"в Канаде",cat:"geo",group:"country"},{id:"co18",word:"США",prep:"в США",cat:"geo",group:"country"},{id:"co19",word:"Мексика",prep:"в Мексике",cat:"geo",group:"country"},{id:"co20",word:"Бразилия",prep:"в Бразилии",cat:"geo",group:"country"},
+    {id:"co21",word:"Аргентина",prep:"в Аргентине",cat:"geo",group:"country"},{id:"co22",word:"Египет",prep:"в Египте",cat:"geo",group:"country"},{id:"co23",word:"ЮАР",prep:"в ЮАР",cat:"geo",group:"country"},{id:"co24",word:"Нигерия",prep:"в Нигерии",cat:"geo",group:"country"},
+    {id:"co25",word:"Иран",prep:"в Иране",cat:"geo",group:"country"},{id:"co26",word:"Саудовская Аравия",prep:"в Саудовской Аравии",cat:"geo",group:"country"},{id:"co27",word:"Израиль",prep:"в Израиле",cat:"geo",group:"country"},{id:"co28",word:"Азербайджан",prep:"в Азербайджане",cat:"geo",group:"country"},
+    {id:"co29",word:"Грузия",prep:"в Грузии",cat:"geo",group:"country"},{id:"co30",word:"Армения",prep:"в Армении",cat:"geo",group:"country"},{id:"co31",word:"Казахстан",prep:"в Казахстане",cat:"geo",group:"country"},{id:"co32",word:"Узбекистан",prep:"в Узбекистане",cat:"geo",group:"country"},
+    {id:"co33",word:"Кыргызстан",prep:"в Кыргызстане",cat:"geo",group:"country"},{id:"co34",word:"Таджикистан",prep:"в Таджикистане",cat:"geo",group:"country"},{id:"co35",word:"Литва",prep:"в Литве",cat:"geo",group:"country"},{id:"co36",word:"Латвия",prep:"в Латвии",cat:"geo",group:"country"},
+    {id:"co37",word:"Эстония",prep:"в Эстонии",cat:"geo",group:"country"},{id:"co38",word:"Польша",prep:"в Польше",cat:"geo",group:"country"},{id:"co39",word:"Чехия",prep:"в Чехии",cat:"geo",group:"country"},{id:"co40",word:"Австрия",prep:"в Австрии",cat:"geo",group:"country"},
+    {id:"co41",word:"Венгрия",prep:"в Венгрии",cat:"geo",group:"country"},{id:"co42",word:"Румыния",prep:"в Румынии",cat:"geo",group:"country"},{id:"co43",word:"Болгария",prep:"в Болгарии",cat:"geo",group:"country"},{id:"co44",word:"Индия",prep:"в Индии",cat:"geo",group:"country"},
+    {id:"co45",word:"Пакистан",prep:"в Пакистане",cat:"geo",group:"country"},{id:"co46",word:"Индонезия",prep:"в Индонезии",cat:"geo",group:"country"},{id:"co47",word:"Вьетнам",prep:"во Вьетнаме",cat:"geo",group:"country"},{id:"co48",word:"Малайзия",prep:"в Малайзии",cat:"geo",group:"country"},
+    {id:"co49",word:"Филиппины",prep:"на Филиппинах",cat:"geo",group:"country"},{id:"co50",word:"Швейцария",prep:"в Швейцарии",cat:"geo",group:"country"},
+    {id:"n1",word:"Лес",prep:"в лесу",cat:"nature",group:"forest"},{id:"n2",word:"Горы",prep:"в горах",cat:"nature",group:"mountain"},{id:"n3",word:"Поле",prep:"в поле",cat:"nature",group:"field"},{id:"n4",word:"Поляна",prep:"на поляне",cat:"nature",group:"field"},
+    {id:"n5",word:"Пустыня",prep:"в пустыне",cat:"nature",group:"desert"},{id:"n6",word:"Море",prep:"на море",cat:"nature",group:"water"},{id:"n7",word:"Озеро",prep:"на озере",cat:"nature",group:"water"},{id:"n8",word:"Река",prep:"на реке",cat:"nature",group:"water"},
+    {id:"n9",word:"Пещера",prep:"в пещере",cat:"nature",group:"cave"},{id:"n10",word:"Болото",prep:"на болоте",cat:"nature",group:"swamp"},{id:"n11",word:"Остров",prep:"на острове",cat:"nature",group:"island"},{id:"n12",word:"Вулкан",prep:"на вулкане",cat:"nature",group:"volcano"},
+    {id:"n13",word:"Каньон",prep:"в каньоне",cat:"nature",group:"cave"},{id:"n14",word:"Ледник",prep:"на леднике",cat:"nature",group:"mountain"},{id:"n15",word:"Тундра",prep:"в тундре",cat:"nature",group:"field"},{id:"n16",word:"Тайга",prep:"в тайге",cat:"nature",group:"forest"},
+    {id:"n17",word:"Степь",prep:"в степи",cat:"nature",group:"desert"},{id:"n18",word:"Джунгли",prep:"в джунглях",cat:"nature",group:"forest"},{id:"n19",word:"Саванна",prep:"в саванне",cat:"nature",group:"desert"},{id:"n20",word:"Оазис",prep:"в оазисе",cat:"nature",group:"desert"},
+    {id:"n21",word:"Водопад",prep:"на водопаде",cat:"nature",group:"water"},{id:"n22",word:"Ручей",prep:"на ручье",cat:"nature",group:"water"},{id:"n23",word:"Топь",prep:"в топи",cat:"nature",group:"swamp"},{id:"n24",word:"Ущелье",prep:"в ущелье",cat:"nature",group:"cave"},
+    {id:"n25",word:"Вершина",prep:"на вершине",cat:"nature",group:"mountain"},{id:"n26",word:"Склон",prep:"на склоне",cat:"nature",group:"mountain"},{id:"n27",word:"Долина",prep:"в долине",cat:"nature",group:"field"},{id:"n28",word:"Равнина",prep:"на равнине",cat:"nature",group:"field"},
+    {id:"n29",word:"Холм",prep:"на холме",cat:"nature",group:"mountain"},{id:"n30",word:"Гора",prep:"на горе",cat:"nature",group:"mountain"},{id:"n31",word:"Лощина",prep:"в лощине",cat:"nature",group:"cave"},{id:"n32",word:"Овраг",prep:"в овраге",cat:"nature",group:"cave"},
+    {id:"n33",word:"Мыс",prep:"на мысе",cat:"nature",group:"water"},{id:"n34",word:"Залив",prep:"в заливе",cat:"nature",group:"water"},{id:"n35",word:"Пролив",prep:"в проливе",cat:"nature",group:"water"},{id:"n36",word:"Архипелаг",prep:"на архипелаге",cat:"nature",group:"island"},
+    {id:"n37",word:"Атолл",prep:"на атолле",cat:"nature",group:"island"},{id:"n38",word:"Фьорд",prep:"во фьорде",cat:"nature",group:"water"},{id:"n39",word:"Гейзер",prep:"на гейзере",cat:"nature",group:"volcano"},{id:"n40",word:"Кратер",prep:"в кратере",cat:"nature",group:"volcano"},
+    {id:"n41",word:"Плато",prep:"на плато",cat:"nature",group:"mountain"},{id:"n42",word:"Терраса",prep:"на террасе",cat:"nature",group:"mountain"},{id:"n43",word:"Яма",prep:"в яме",cat:"nature",group:"cave"},{id:"n44",word:"Грязевой вулкан",prep:"на грязевом вулкане",cat:"nature",group:"volcano"},
+    {id:"n45",word:"Коралловый риф",prep:"на коралловом рифе",cat:"nature",group:"water"},{id:"n46",word:"Мангровый лес",prep:"в мангровом лесу",cat:"nature",group:"forest"},{id:"n47",word:"Бамбуковая роща",prep:"в бамбуковой роще",cat:"nature",group:"forest"},{id:"n48",word:"Берег",prep:"на берегу",cat:"nature",group:"water"},
+    {id:"n49",word:"Прерия",prep:"в прерии",cat:"nature",group:"desert"},{id:"n50",word:"Роща секвойи",prep:"в роще секвойи",cat:"nature",group:"forest"},
+    {id:"b1",word:"Школа",prep:"в школе",cat:"buildings",group:"building"},{id:"b2",word:"Ресторан",prep:"в ресторане",cat:"buildings",group:"building"},{id:"b3",word:"Театр",prep:"в театре",cat:"buildings",group:"building"},{id:"b4",word:"Больница",prep:"в больнице",cat:"buildings",group:"building"},
+    {id:"b5",word:"Музей",prep:"в музее",cat:"buildings",group:"building"},{id:"b6",word:"Стадион",prep:"на стадионе",cat:"buildings",group:"building"},{id:"b7",word:"Аэропорт",prep:"в аэропорту",cat:"buildings",group:"building"},{id:"b8",word:"Вокзал",prep:"на вокзале",cat:"buildings",group:"building"},
+    {id:"b9",word:"Библиотека",prep:"в библиотеке",cat:"buildings",group:"building"},{id:"b10",word:"Кинотеатр",prep:"в кинотеатре",cat:"buildings",group:"building"},{id:"b11",word:"Супермаркет",prep:"в супермаркете",cat:"buildings",group:"building"},{id:"b12",word:"Церковь",prep:"в церкви",cat:"buildings",group:"building"},
+    {id:"b13",word:"Тюрьма",prep:"в тюрьме",cat:"buildings",group:"building"},{id:"b14",word:"Офис",prep:"в офисе",cat:"buildings",group:"building"},{id:"b15",word:"Завод",prep:"на заводе",cat:"buildings",group:"building"},{id:"b16",word:"Космодром",prep:"на космодроме",cat:"buildings",group:"building"},
+    {id:"b17",word:"Цирк",prep:"в цирке",cat:"buildings",group:"building"},{id:"b18",word:"Зоопарк",prep:"в зоопарке",cat:"buildings",group:"building"},{id:"b19",word:"Банк",prep:"в банке",cat:"buildings",group:"building"},{id:"b20",word:"Казино",prep:"в казино",cat:"buildings",group:"building"},
+    {id:"b21",word:"Торговый центр",prep:"в торговом центре",cat:"buildings",group:"building"},{id:"b22",word:"Отель",prep:"в отеле",cat:"buildings",group:"building"},{id:"b23",word:"Университет",prep:"в университете",cat:"buildings",group:"building"},{id:"b24",word:"Детский сад",prep:"в детском саду",cat:"buildings",group:"building"},
+    {id:"b25",word:"Пожарная часть",prep:"в пожарной части",cat:"buildings",group:"building"},{id:"b26",word:"Полицейский участок",prep:"в полицейском участке",cat:"buildings",group:"building"},{id:"b27",word:"Суд",prep:"в суде",cat:"buildings",group:"building"},{id:"b28",word:"Телебашня",prep:"на телебашне",cat:"buildings",group:"building"},
+    {id:"b29",word:"Маяк",prep:"на маяке",cat:"buildings",group:"building"},{id:"b30",word:"Замок",prep:"в замке",cat:"buildings",group:"building"},
+    {id:"o1",word:"Массажный салон",prep:"в массажном салоне",cat:"buildings",group:"object"},{id:"o2",word:"Компьютерный клуб",prep:"в компьютерном клубе",cat:"buildings",group:"object"},{id:"o3",word:"Тренажёрный зал",prep:"в тренажёрном зале",cat:"buildings",group:"object"},{id:"o4",word:"Бассейн",prep:"в бассейне",cat:"buildings",group:"object"},
+    {id:"o5",word:"Парикмахерская",prep:"в парикмахерской",cat:"buildings",group:"object"},{id:"o6",word:"Стоматология",prep:"в стоматологии",cat:"buildings",group:"object"},{id:"o7",word:"Автосервис",prep:"в автосервисе",cat:"buildings",group:"object"},{id:"o8",word:"Автомойка",prep:"на автомойке",cat:"buildings",group:"object"},
+    {id:"o9",word:"Заправка",prep:"на заправке",cat:"buildings",group:"object"},{id:"o10",word:"Почта",prep:"на почте",cat:"buildings",group:"object"},{id:"o11",word:"Аптека",prep:"в аптеке",cat:"buildings",group:"object"},{id:"o12",word:"Магазин одежды",prep:"в магазине одежды",cat:"buildings",group:"object"},
+    {id:"o13",word:"Ювелирный магазин",prep:"в ювелирном магазине",cat:"buildings",group:"object"},{id:"o14",word:"Цветочный магазин",prep:"в цветочном магазине",cat:"buildings",group:"object"},{id:"o15",word:"Пекарня",prep:"в пекарне",cat:"buildings",group:"object"},{id:"o16",word:"Кондитерская",prep:"в кондитерской",cat:"buildings",group:"object"},
+    {id:"o17",word:"Кофейня",prep:"в кофейне",cat:"buildings",group:"object"},{id:"o18",word:"Бар",prep:"в баре",cat:"buildings",group:"object"},{id:"o19",word:"Ночной клуб",prep:"в ночном клубе",cat:"buildings",group:"object"},{id:"o20",word:"Боулинг",prep:"в боулинге",cat:"buildings",group:"object"},
+    {id:"o21",word:"Бильярдная",prep:"в бильярдной",cat:"buildings",group:"object"},{id:"o22",word:"Караоке",prep:"в караоке",cat:"buildings",group:"object"},{id:"o23",word:"Фотостудия",prep:"в фотостудии",cat:"buildings",group:"object"},{id:"o24",word:"Салон красоты",prep:"в салоне красоты",cat:"buildings",group:"object"},
+    {id:"o25",word:"Тату-салон",prep:"в тату-салоне",cat:"buildings",group:"object"},{id:"o26",word:"Секонд-хенд",prep:"в секонд-хенде",cat:"buildings",group:"object"},{id:"o27",word:"Рынок",prep:"на рынке",cat:"buildings",group:"object"},{id:"o28",word:"Блошиный рынок",prep:"на блошином рынке",cat:"buildings",group:"object"},
+    {id:"o29",word:"Ломбард",prep:"в ломбарде",cat:"buildings",group:"object"},{id:"o30",word:"Химчистка",prep:"в химчистке",cat:"buildings",group:"object"},
+    {id:"p1",word:"Площадь",prep:"на площади",cat:"buildings",group:"place"},{id:"p2",word:"Улица",prep:"на улице",cat:"buildings",group:"place"},{id:"p3",word:"Переулок",prep:"в переулке",cat:"buildings",group:"place"},{id:"p4",word:"Мост",prep:"на мосту",cat:"buildings",group:"place"},
+    {id:"p5",word:"Набережная",prep:"на набережной",cat:"buildings",group:"place"},{id:"p6",word:"Аллея",prep:"в аллее",cat:"buildings",group:"place"},{id:"p7",word:"Сквер",prep:"в сквере",cat:"buildings",group:"place"},{id:"p8",word:"Детская площадка",prep:"на детской площадке",cat:"buildings",group:"place"},
+    {id:"p9",word:"Спортивная площадка",prep:"на спортивной площадке",cat:"buildings",group:"place"},{id:"p10",word:"Парковка",prep:"на парковке",cat:"buildings",group:"place"},{id:"p11",word:"Гараж",prep:"в гараже",cat:"buildings",group:"place"},{id:"p12",word:"Свалка",prep:"на свалке",cat:"buildings",group:"place"},
+    {id:"p13",word:"Полигон",prep:"на полигоне",cat:"buildings",group:"place"},{id:"p14",word:"Карьер",prep:"в карьере",cat:"buildings",group:"place"},{id:"p15",word:"Шахта",prep:"в шахте",cat:"buildings",group:"place"},{id:"p16",word:"Метро",prep:"в метро",cat:"buildings",group:"place"},
+    {id:"p17",word:"Автобусная остановка",prep:"на автобусной остановке",cat:"buildings",group:"place"},{id:"p18",word:"Велопарковка",prep:"на велопарковке",cat:"buildings",group:"place"},{id:"p19",word:"Пирс",prep:"на пирсе",cat:"buildings",group:"place"},{id:"p20",word:"Причал",prep:"на причале",cat:"buildings",group:"place"},
+    {id:"p21",word:"Кемпинг",prep:"в кемпинге",cat:"buildings",group:"place"},{id:"p22",word:"Палаточный лагерь",prep:"в палаточном лагере",cat:"buildings",group:"place"},{id:"p23",word:"Охотничьи угодья",prep:"в охотничьих угодьях",cat:"buildings",group:"place"},{id:"p24",word:"Рыболовное место",prep:"на рыболовном месте",cat:"buildings",group:"place"},
+    {id:"p25",word:"Заповедник",prep:"в заповеднике",cat:"buildings",group:"place"},{id:"p26",word:"Парк",prep:"в парке",cat:"buildings",group:"place"},{id:"p27",word:"Пляж",prep:"на пляже",cat:"buildings",group:"place"},{id:"p28",word:"Двор",prep:"во дворе",cat:"buildings",group:"place"},
+    {id:"p29",word:"Крыша",prep:"на крыше",cat:"buildings",group:"place"},{id:"p30",word:"Чердак",prep:"на чердаке",cat:"buildings",group:"place"}
+],
+wordBank: {
+    nouns: [
+        {word:"арбуз",cat:"food",adj:["спелый","полосатый","квадратный","колючий"],part:["летающий","светящийся","танцующий"],gender:"m"},
+        {word:"холодильник",cat:"tech",adj:["старый","громкий","пустой","умный"],part:["гудящий","сломанный","мерцающий"],gender:"m"},
+        {word:"кактус",cat:"nature",adj:["колючий","зелёный","одинокий","пушистый"],part:["цветущий","сохнущий","растущий"],gender:"m"},
+        {word:"программист",cat:"people",adj:["уставший","гениальный","бессонный","весёлый"],part:["кодирующий","отлаживающий","выгорающий"],gender:"m"},
+        {word:"медведь",cat:"animals",adj:["бурый","голодный","спящий","огромный"],part:["ревущий","шатающийся","просыпающийся"],gender:"m"},
+        {word:"ноутбук",cat:"tech",adj:["тяжёлый","тонкий","перегретый","древний"],part:["зависший","греющийся","пищащий"],gender:"m"},
+        {word:"пицца",cat:"food",adj:["горячая","острая","бесконечная","остывшая"],part:["плывущая","дымящаяся","заказанная"],gender:"f"},
+        {word:"коридор",cat:"buildings",adj:["узкий","длинный","тёмный","бесконечный"],part:["освещённый","гулкий","исчезающий"],gender:"m"},
+        {word:"светофор",cat:"transport",adj:["зелёный","сломанный","мигающий","высокий"],part:["запрещающий","разрешающий","глючащий"],gender:"m"},
+        {word:"бутылка",cat:"objects",adj:["пустая","запотевшая","стеклянная","пластиковая"],part:["плавающая","гремящая","открытая"],gender:"f"},
+        {word:"лес",cat:"nature",adj:["дикий","туманный","дремучий","зачарованный"],part:["шумящий","темнеющий","просыпающийся"],gender:"m"},
+        {word:"поезд",cat:"transport",adj:["быстрый","опоздавший","ржавый","бесшумный"],part:["мчащийся","скрипящий","опаздывающий"],gender:"m"},
+        {word:"хлеб",cat:"food",adj:["свежий","ароматный","чёрный","чёрствый"],part:["испечённый","нарезанный","крошащийся"],gender:"m"},
+        {word:"гора",cat:"nature",adj:["высокая","заснеженная","неприступная","огромная"],part:["возвышающаяся","дымящаяся","сияющая"],gender:"f"},
+        {word:"замок",cat:"buildings",adj:["древний","заброшенный","величественный","мрачный"],part:["разрушающийся","освещённый","забытый"],gender:"m"},
+        {word:"кот",cat:"animals",adj:["чёрный","дворовый","ленивый","пушистый"],part:["мурлыкающий","дерущийся","спящий"],gender:"m"},
+        {word:"день",cat:"nature",adj:["солнечный","ветреный","пасмурный","дождливый"],part:["уходящий","наступающий","коротающийся"],gender:"m"},
+        {word:"чемодан",cat:"objects",adj:["тяжёлый","потёртый","чемоданный","забытый"],part:["потерянный","открытый","запертый"],gender:"m"},
+        {word:"чай",cat:"food",adj:["горячий","остывший","крепкий","травяной"],part:["заваренный","остывающий","пролитый"],gender:"m"},
+        {word:"река",cat:"nature",adj:["широкая","бурная","спокойная","мутная"],part:["текущая","разливающаяся","замерзающая"],gender:"f"},
+        {word:"стол",cat:"objects",adj:["деревянный","письменный","шатающийся","обеденный"],part:["накрытый","собранный","пыльный"],gender:"m"},
+        {word:"анекдот",cat:"internet",adj:["смешной","старый","пошлый","длинный"],part:["рассказанный","забытый","повторяющийся"],gender:"m"},
+        {word:"кофе",cat:"food",adj:["крепкий","горький","растворимый","утренний"],part:["остывающий","пролитый","заваренный"],gender:"m"},
+        {word:"шёпот",cat:"people",adj:["тихий","испуганный","заговорщицкий","громкий"],part:["слышимый","затихающий","нарастающий"],gender:"m"},
+        {word:"звезда",cat:"space",adj:["далёкая","падающая","яркая","тусклая"],part:["сияющая","взрывающаяся","исчезающая"],gender:"f"},
+        {word:"телефон",cat:"tech",adj:["сломанный","чужой","умный","древний"],part:["звонящий","вибрирующий","разряжающийся"],gender:"m"},
+        {word:"океан",cat:"nature",adj:["глубокий","тёмный","бескрайний","солёный"],part:["шумящий","бушующий","успокаивающийся"],gender:"m"},
+        {word:"учитель",cat:"people",adj:["строгий","весёлый","опытный","молодой"],part:["объясняющий","спрашивающий","уставший"],gender:"m"},
+        {word:"кольцо",cat:"objects",adj:["золотое","потерянное","обручальное","магическое"],part:["блестящее","найдённое","упавшее"],gender:"n"},
+        {word:"асфальт",cat:"nature",adj:["горячий","мокрый","новый","треснувший"],part:["плавящийся","сохнущий","укладываемый"],gender:"m"},
+        {word:"газета",cat:"objects",adj:["свежая","вчерашняя","жёлтая","мятая"],part:["прочитанная","выброшенная","шуршащая"],gender:"f"},
+        {word:"обувь",cat:"clothing",adj:["грязная","мокрая","новая","тесная"],part:["сношенная","чищенная","промокающая"],gender:"f"},
+        {word:"рынок",cat:"buildings",adj:["шумный","пустой","восточный","блошиный"],part:["торгующий","закрывающийся","кишащий"],gender:"m"},
+        {word:"волк",cat:"animals",adj:["сытый","голодный","одинокий","серый"],part:["воющий","крадущийся","охотящийся"],gender:"m"},
+        {word:"дорога",cat:"nature",adj:["прямая","извилистая","пыльная","бесконечная"],part:["уходящая","размытая","освещённая"],gender:"f"},
+        {word:"робот",cat:"tech",adj:["умный","сломанный","дружелюбный","ржавый"],part:["работающий","программируемый","ломающийся"],gender:"m"},
+        {word:"дракон",cat:"fantasy",adj:["огненный","древний","зелёный","голодный"],part:["летающий","дышащий","спящий"],gender:"m"},
+        {word:"призрак",cat:"fantasy",adj:["бледный","тихий","древний","злобный"],part:["парящий","исчезающий","вопиющий"],gender:"m"},
+        {word:"машина",cat:"transport",adj:["быстрая","ржавая","красная","бесшумная"],part:["едущая","глохнущая","сигналящая"],gender:"f"},
+        {word:"самолёт",cat:"transport",adj:["огромный","бесшумный","военный","пассажирский"],part:["взлетающий","приземляющийся","гудящий"],gender:"m"},
+        {word:"велосипед",cat:"transport",adj:["старый","горный","ржавый","скоростной"],part:["едущий","сломанный","брошенный"],gender:"m"},
+        {word:"корабль",cat:"transport",adj:["огромный","старинный","пиратский","грузовой"],part:["плывущий","тонущий","причаливающий"],gender:"m"},
+        {word:"монстр",cat:"fantasy",adj:["огромный","скрытный","мохнатый","слизистый"],part:["рычащий","преследующий","прячущийся"],gender:"m"},
+        {word:"эльф",cat:"fantasy",adj:["высокий","бессмертный","ловкий","мудрый"],part:["стреляющий","поющий","скрывающийся"],gender:"m"},
+        {word:"вампир",cat:"fantasy",adj:["бледный","голодный","древний","элегантный"],part:["кусающий","скрывающийся","блуждающий"],gender:"m"},
+        {word:"бухгалтер",cat:"people",adj:["строгий","уставший","внимательный","скучный"],part:["считающий","проверяющий","вздыхающий"],gender:"m"},
+        {word:"врач",cat:"people",adj:["внимательный","уставший","строгий","добрый"],part:["осматривающий","лечащий","спасающий"],gender:"m"},
+        {word:"полицейский",cat:"people",adj:["строгий","бдительный","уставший","честный"],part:["патрулирующий","допрашивающий","бегущий"],gender:"m"},
+        {word:"повар",cat:"people",adj:["опытный","вспыльчивый","уставший","творческий"],part:["готовящий","пробующий","режущий"],gender:"m"},
+        {word:"музыкант",cat:"people",adj:["талантливый","громкий","странный","вдохновлённый"],part:["играющий","настраивающий","импровизирующий"],gender:"m"},
+        {word:"художник",cat:"people",adj:["творческий","странный","бедный","вдохновлённый"],part:["рисующий","смешивающий","созерцающий"],gender:"m"},
+        {word:"писатель",cat:"people",adj:["вдохновлённый","уставший","странный","известный"],part:["пишущий","думающий","вычёркивающий"],gender:"m"},
+        {word:"учёный",cat:"people",adj:["умный","рассеянный","уставший","гениальный"],part:["изучающий","экспериментирующий","записывающий"],gender:"m"},
+        {word:"студент",cat:"people",adj:["бессонный","голодный","весёлый","ленивый"],part:["сдающий","зубрящий","прогуливающий"],gender:"m"},
+        {word:"блогер",cat:"people",adj:["популярный","странный","весёлый","искренний"],part:["снимающий","стримящий","монетизирующий"],gender:"m"},
+        {word:"политик",cat:"people",adj:["хитрый","уверенный","уставший","громкий"],part:["выступающий","обещающий","улыбающийся"],gender:"m"},
+        {word:"философ",cat:"people",adj:["мудрый","странный","задумчивый","древний"],part:["размышляющий","спорющий","молчащий"],gender:"m"},
+        {word:"бизнесмен",cat:"people",adj:["богатый","хитрый","уставший","уверенный"],part:["торгующий","подписывающий","звонящий"],gender:"m"},
+        {word:"футболист",cat:"people",adj:["быстрый","сильный","уставший","травмированный"],part:["бегущий","бьющий","празднующий"],gender:"m"},
+        {word:"яблоко",cat:"food",adj:["красное","зелёное","гнилое","сочное"],part:["падающее","кусанное","блестящее"],gender:"n"},
+        {word:"банан",cat:"food",adj:["жёлтый","спелый","гнилой","длинный"],part:["чищенный","падающий","темнеющий"],gender:"m"},
+        {word:"картошка",cat:"food",adj:["жареная","сырая","грязная","вкусная"],part:["варящаяся","чищенная","жарящаяся"],gender:"f"},
+        {word:"помидор",cat:"food",adj:["красный","спелый","гнилой","сочный"],part:["растущий","падающий","режущийся"],gender:"m"},
+        {word:"огурец",cat:"food",adj:["свежий","солёный","длинный","хрустящий"],part:["растущий","солящийся","хрустящий"],gender:"m"},
+        {word:"стул",cat:"objects",adj:["деревянный","сломанный","удобный","старый"],part:["стоящий","шатающийся","падающий"],gender:"m"},
+        {word:"шкаф",cat:"objects",adj:["высокий","старый","запертый","пыльный"],part:["стоящий","открывающийся","скрипящий"],gender:"m"},
+        {word:"зеркало",cat:"objects",adj:["кривое","старое","чистое","магическое"],part:["отражающее","блестящее","разбивающееся"],gender:"n"},
+        {word:"лампа",cat:"objects",adj:["яркая","тусклая","настольная","старая"],part:["светящаяся","мигающая","греющаяся"],gender:"f"},
+        {word:"книга",cat:"objects",adj:["старая","интересная","пыльная","толстая"],part:["читаемая","закрытая","падающая"],gender:"f"},
+        {word:"ручка",cat:"objects",adj:["синяя","сломанная","дешёвая","перьевая"],part:["пишущая","текущая","теряющаяся"],gender:"f"},
+        {word:"ключ",cat:"objects",adj:["старый","ржавый","золотой","потерянный"],part:["открывающий","блестящий","звенящий"],gender:"m"},
+        {word:"дверь",cat:"buildings",adj:["старая","тяжёлая","открытая","запертая"],part:["скрипящая","хлопающая","открывающаяся"],gender:"f"},
+        {word:"окно",cat:"buildings",adj:["открытое","грязное","большое","разбитое"],part:["сияющее","дребезжащее","открывающееся"],gender:"n"},
+        {word:"крыша",cat:"buildings",adj:["протекающая","старая","плоская","снежная"],part:["протекающая","сияющая","рушащаяся"],gender:"f"},
+        {word:"подвал",cat:"buildings",adj:["тёмный","сырой","страшный","забытый"],part:["затопляющийся","пыльный","скрипящий"],gender:"m"},
+        {word:"чердак",cat:"buildings",adj:["пыльный","тёмный","заброшенный","тёплый"],part:["хранящий","скрипящий","пылящий"],gender:"m"},
+        {word:"мост",cat:"buildings",adj:["старый","висячий","каменный","длинный"],part:["дрожащий","соединяющий","рушащийся"],gender:"m"},
+        {word:"тропа",cat:"nature",adj:["пыльная","новая","узкая","прямая"],part:["ведущая","размытая","освещённая"],gender:"f"}
+    ],
+    adjectives: {
+        color: ["красный","зелёный","синий","жёлтый","чёрный","белый","фиолетовый","полосатый","прозрачный","ржавый"],
+        shape: ["круглый","квадратный","длинный","короткий","огромный","крошечный","широкий","узкий","плоский","кривой"],
+        tactile: ["колючий","мягкий","твёрдый","жидкий","липкий","пушистый","мокрый","гладкий","скользкий","хрустящий"],
+        emotion: ["весёлый","грустный","злой","испуганный","удивлённый","скучный","нервный","спокойный","бешеный","вдохновлённый"],
+        state: ["старый","новый","сломанный","гнилой","свежий","горячий","холодный","уставший","голодный","сонный"],
+        other: ["умный","глупый","странный","обычный","невидимый","магический","электрический","резиновый","взрывоопасный","летающий"]
+    },
+    participles: [
+        "танцующий","спящий","летящий","падающий","светящийся","мигающий","кричащий","молчащий","работающий","сломавшийся",
+        "взорвавшийся","растущий","исчезающий","поющий","плачущий","смеющийся","вибрирующий","плывущий","горящий","зависший",
+        "греющийся","пищащий","дымящийся","текущий","разливающийся","замерзающий","накрытый","собранный","пыльный","шуршащий",
+        "заваренный","пролитый","бушующий","успокаивающийся","блестящий","найдённый","упавший","плавящийся","сохнущий","укладываемый",
+        "прочитанный","выброшенный","повторяющийся","остывающий","звонящий","разряжающийся","воющий","крадущийся","охотящийся",
+        "уходящая","размытая","освещённая","программируемый","ломающийся","дышащий","парящий","вопиющий","сигналящая",
+        "глохнущая","взлетающий","приземляющийся","гудящий","брошенный","тонущий","причаливающий","рушащийся","строящийся",
+        "рычащий","преследующий","прячущийся","стреляющий","скрывающийся","блуждающий","считающий","проверяющий","вздыхающий",
+        "осматривающий","лечащий","спасающий","патрулирующий","допрашивающий","бегущий","готовящий","пробующий","режущий","играющий",
+        "настраивающий","импровизирующий","рисующий","смешивающий","созерцающий","пишущий","думающий","вычёркивающий","изучающий","экспериментирующий",
+        "записывающий","сдающий","зубрящий","прогуливающий","снимающий","стримящий","монетизирующий","выступающий","обещающий","улыбающийся",
+        "размышляющий","спорющий","торгующий","подписывающий","бьющий","празднующий","кусанное","варящаяся","чищенная","жарящаяся",
+        "солящийся","открывающийся","дребезжащий","открывающееся","затопляющийся","хранящий","пылящий","соединяющий","строющаяся"
+    ],
+    places: [
+        "в лесу","на крыше","в метро","в холодильнике","на луне","в интернете","в пробке","под кроватью","в параллельной вселенной",
+        "в школе","на работе","в театре","в больнице","в музее","на стадионе","в аэропорту","на вокзале","в библиотеке",
+        "в кинотеатре","в супермаркете","в церкви","в тюрьме","в офисе","на заводе","на космодроме","в цирке","в зоопарке",
+        "в банке","в казино","в торговом центре","в отеле","в университете","в детском саду","в пожарной части","в полицейском участке","в суде",
+        "на телебашне","на маяке","в замке","в массажном салоне","в компьютерном клубе","в тренажёрном зале","в бассейне","в парикмахерской","в стоматологии",
+        "в автосервисе","на автомойке","на заправке","на почте","в аптеке","в магазине одежды","в ювелирном магазине","в цветочном магазине","в пекарне",
+        "в кондитерской","в кофейне","в баре","в ночном клубе","в боулинге","в бильярдной","в караоке","в фотостудии","в салоне красоты",
+        "в тату-салоне","в секонд-хенде","на рынке","на блошином рынке","в ломбарде","в химчистке","на площади","на улице","в переулке",
+        "на мосту","на набережной","в аллее","в сквере","на детской площадке","на спортивной площадке","на парковке","в гараже","на свалке",
+        "на полигоне","в карьере","в шахте","на автобусной остановке","на велопарковке","на пирсе","на причале","в кемпинге","в палаточном лагере",
+        "в охотничьих угодьях","на рыболовном месте","в заповеднике","в парке","на пляже","во дворе","на чердаке","в подвале","в туннеле",
+        "в пещере","на вершине","в долине","на равнине","в овраге","на мысе","в заливе","в проливе","на архипелаге","на атолле",
+        "во фьорде","на гейзере","в кратере","на плато","на террасе","в яме","на грязевом вулкане","на коралловом рифе","в мангровом лесу","в бамбуковой роще"
+    ]
+},
+situations: [
+    {id:"sit1",normal:"Человек радостно залез на гору",spy:"Человек устало залез на дерево",cat:"people"},
+    {id:"sit2",normal:"Абрикос медленно упал с дерева",spy:"Камень медленно упал с горы",cat:"food"},
+    {id:"sit3",normal:"Чёрный кот напился молока",spy:"Рыжий кот напился воды",cat:"animals"},
+    {id:"sit4",normal:"Вулкан неподалёку начал извергаться",spy:"Лес неподалёку начал дымиться",cat:"nature"},
+    {id:"sit5",normal:"Программист быстро написал код",spy:"Студент быстро удалил код",cat:"professions"},
+    {id:"sit6",normal:"Поезд громко проехал мимо станции",spy:"Автобус тихо проехал мимо станции",cat:"transport"},
+    {id:"sit7",normal:"Повар аккуратно нарезал свежий лук",spy:"Повар неаккуратно нарезал гнилой лук",cat:"professions"},
+    {id:"sit8",normal:"Самолёт высоко летел над облаками",spy:"Вертолёт низко летел над облаками",cat:"transport"},
+    {id:"sit9",normal:"Учёный внимательно изучал странный образец",spy:"Школьник внимательно изучал скучный образец",cat:"scientists"},
+    {id:"sit10",normal:"Ребёнок весело строил песочный замок",spy:"Старик весело строил снежный замок",cat:"people"},
+    {id:"sit11",normal:"Ветер сильно дул в белые паруса",spy:"Ветер слабо дул в рваные паруса",cat:"nature"},
+    {id:"sit12",normal:"Актёр уверенно произнёс длинный монолог",spy:"Актёр неуверенно произнёс короткий монолог",cat:"actors"},
+    {id:"sit13",normal:"Собака громко лаяла на почтальона",spy:"Кошка тихо шипела на собаку",cat:"animals"},
+    {id:"sit14",normal:"Футболист точно пробил по пустым воротам",spy:"Вратарь неточно выбил по чужим воротам",cat:"footballers"},
+    {id:"sit15",normal:"Музыкант виртуозно сыграл сложное соло",spy:"Новичок плохо сыграл простое соло",cat:"musicians"},
+    {id:"sit16",normal:"Космонавт спокойно вышел в открытый космос",spy:"Космонавт испуганно вошёл в тесный шлюз",cat:"space"},
+    {id:"sit17",normal:"Блогер весело снял новое вирусное видео",spy:"Журналист серьёзно снял старое скучное видео",cat:"bloggers"},
+    {id:"sit18",normal:"Политик уверенно ответил на неудобный вопрос",spy:"Политик неуверенно промолчал на простой вопрос",cat:"politicians"},
+    {id:"sit19",normal:"Философ глубоко задумался над смыслом жизни",spy:"Философ поверхностно пошутил над целью жизни",cat:"philosophers"},
+    {id:"sit20",normal:"Врач внимательно осмотрел испуганного пациента",spy:"Врач невнимательно осмотрел здорового пациента",cat:"professions"},
+    {id:"sit21",normal:"Дерево медленно росло во дворе дома",spy:"Цветок быстро вянул на подоконнике дома",cat:"nature"},
+    {id:"sit22",normal:"Художник старательно рисовал красивый портрет",spy:"Художник небрежно рисовал уродливый портрет",cat:"people"},
+    {id:"sit23",normal:"Кошка лениво потянулась на мягком диване",spy:"Собака резко спрыгнула с жёсткого дивана",cat:"animals"},
+    {id:"sit24",normal:"Дождь монотонно стучал по железной крыше",spy:"Град громко бил по стеклянной крыше",cat:"nature"},
+    {id:"sit25",normal:"Студент усердно готовился к сложному экзамену",spy:"Студент лениво готовился к простому зачёту",cat:"people"},
+    {id:"sit26",normal:"Птица громко пела на рассвете",spy:"Птица тихо спала на закате",cat:"animals"},
+    {id:"sit27",normal:"Игрок мастерски прошёл сложный уровень",spy:"Игрок неуклюже провалил простой уровень",cat:"games"},
+    {id:"sit28",normal:"Бизнесмен уверенно подписал важный контракт",spy:"Бизнесмен неуверенно разорвал ненужный контракт",cat:"businessmen"},
+    {id:"sit29",normal:"Режиссёр гениально снял финальную сцену",spy:"Режиссёр плохо вырезал начальную сцену",cat:"actors"},
+    {id:"sit30",normal:"Турист внимательно изучал старую карту",spy:"Турист невнимательно потерял новую карту",cat:"people"},
+    {id:"sit31",normal:"Механик ловко починил старый двигатель",spy:"Механик неуклюже сломал новый двигатель",cat:"professions"},
+    {id:"sit32",normal:"Ребёнок жадно съел сладкую конфету",spy:"Ребёнок лениво выбросил солёную конфету",cat:"food"},
+    {id:"sit33",normal:"Волк тихо подкрался к спящей овце",spy:"Волк громко убежал от злой овцы",cat:"animals"},
+    {id:"sit34",normal:"Капитан уверенно вёл корабль сквозь шторм",spy:"Капитан испуганно бросил корабль в штиль",cat:"people"},
+    {id:"sit35",normal:"Уборщица тщательно мыла грязный пол",spy:"Уборщица небрежно мочила чистый пол",cat:"professions"}
+]
+};
+
+const ContentHistory = {
+    limit: 30,
+    read(key) {
+        try {
+            const value = JSON.parse(localStorage.getItem(`spy_history_${key}`) || '[]');
+            return Array.isArray(value) ? value : [];
+        } catch (e) { return []; }
+    },
+    recent(key) { return new Set(this.read(key)); },
+    remember(key, value) {
+        const values = this.read(key).filter(item => item !== value);
+        values.push(value);
+        try { localStorage.setItem(`spy_history_${key}`, JSON.stringify(values.slice(-this.limit))); } catch (e) {}
+    },
+    rememberPair(key, normal, spy) { this.remember(key, `${normal}|||${spy}`); }
+};
+
+class Generator {
+    constructor() { 
+        this.cooldowns = new Map();
+        this.categoryCooldowns = new Map();
+        this.phraseCache = new Set();
+    }
+    clear() { 
+        this.cooldowns.clear(); 
+        this.categoryCooldowns.clear();
+        this.phraseCache.clear();
+    }
+    
+    tickCooldowns() {
+        for(const [k,v] of [...this.cooldowns.entries()]){
+            const newVal = v - 1;
+            if(newVal <= 0) this.cooldowns.delete(k);
+            else this.cooldowns.set(k, newVal);
+        }
+        for(const [k,v] of [...this.categoryCooldowns.entries()]){
+            const newVal = v - 1;
+            if(newVal <= 0) this.categoryCooldowns.delete(k);
+            else this.categoryCooldowns.set(k, newVal);
+        }
+    }
+    
+    addCooldown(id) {
+        if(id) this.cooldowns.set(id, CONFIG.COOLDOWN_DURATION);
+    }
+    
+    isOnCooldown(id) {
+        return id && this.cooldowns.has(id);
+    }
+
+    isCatOnCooldown(catId) {
+        return this.categoryCooldowns.has(catId) && this.categoryCooldowns.get(catId) > 0;
+    }
+    
+    isCatEnabled(catId) {
+        const cat = DATABASE.categories.find(c => c.id === catId);
+        return cat ? cat.enabled : true;
+    }
+
+    getRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    getAdjGroup(adj) {
+        for (const [group, list] of Object.entries(DATABASE.wordBank.adjectives)) {
+            if (list.includes(adj)) return group;
+        }
+        return 'other';
+    }
+
+    getRandomFlatAdj() {
+        const groups = Object.values(DATABASE.wordBank.adjectives);
+        return this.getRandom(this.getRandom(groups));
+    }
+
+    buildPhrase(comp) {
+        if (comp.type === 'adj_noun') {
+            const adj = agreeAdj(comp.mod, comp.gender);
+            return `${adj} ${comp.noun}`;
+        }
+        if (comp.type === 'part_noun') {
+            const part = agreePart(comp.mod, comp.gender);
+            return `${part} ${comp.noun}`;
+        }
+        if (comp.type === 'noun_place') return `${comp.noun} ${comp.place}`;
+        if (comp.type === 'place_noun') return `${comp.place} ${comp.noun}`;
+        return comp.noun;
+    }
+
+    generatePhrase(difficulty = 'normal') {
+        let attempts = 0;
+        const recent = ContentHistory.recent('phrases');
+        while (attempts < 100) {
+            const roll = Math.random() * 100;
+            let components = {};
+
+            if (roll < (difficulty === 'easy' ? 65 : difficulty === 'hard' ? 25 : 40)) { // adj + noun
+                const noun = this.getRandom(DATABASE.wordBank.nouns);
+                const mod = this.getRandom(noun.adj.length > 0 ? noun.adj : this.getRandomFlatAdj());
+                components = { type: 'adj_noun', mod, noun: noun.word, cat: noun.cat, gender: noun.gender };
+            } else if (roll < 70) { // noun + place
+                const noun = this.getRandom(DATABASE.wordBank.nouns);
+                const place = this.getRandom(DATABASE.wordBank.places);
+                components = { type: 'noun_place', mod: null, noun: noun.word, place, cat: noun.cat, gender: noun.gender };
+            } else if (roll < 90) { // place + noun
+                const noun = this.getRandom(DATABASE.wordBank.nouns);
+                const place = this.getRandom(DATABASE.wordBank.places);
+                components = { type: 'place_noun', mod: null, noun: noun.word, place, cat: noun.cat, gender: noun.gender };
+            } else { // part + noun
+                const noun = this.getRandom(DATABASE.wordBank.nouns);
+                const mod = this.getRandom(noun.part.length > 0 ? noun.part : DATABASE.wordBank.participles);
+                components = { type: 'part_noun', mod, noun: noun.word, cat: noun.cat, gender: noun.gender };
+            }
+
+            const text = this.buildPhrase(components);
+            if (!this.phraseCache.has(text) && !recent.has(text)) {
+                this.phraseCache.add(text);
+                return { text, components };
+            }
+            attempts++;
+        }
+        return { text: "странный объект", components: { type: 'adj_noun', mod: "странный", noun: "объект", cat: "objects", gender: 'm' } };
+    }
+
+    generateSpyVariant(normalObj) {
+        let spyComponents = { ...normalObj.components };
+        
+        if (Math.random() < CONFIG.ABSURD_CHANCE) {
+            const roll = Math.random() * 100;
+            if (roll < 50) {
+                const newNoun = this.getRandom(DATABASE.wordBank.nouns);
+                const isPart = Math.random() < 0.3;
+                if (isPart) {
+                    spyComponents.type = 'part_noun';
+                    spyComponents.mod = this.getRandom(newNoun.part.length > 0 ? newNoun.part : DATABASE.wordBank.participles);
+                } else {
+                    spyComponents.type = 'adj_noun';
+                    spyComponents.mod = this.getRandom(newNoun.adj.length > 0 ? newNoun.adj : this.getRandomFlatAdj());
+                }
+                spyComponents.noun = newNoun.word;
+                spyComponents.cat = newNoun.cat;
+                spyComponents.gender = newNoun.gender;
+                spyComponents.place = undefined;
+            } else {
+                const newNoun = this.getRandom(DATABASE.wordBank.nouns);
+                spyComponents.type = Math.random() < 0.5 ? 'noun_place' : 'place_noun';
+                spyComponents.noun = newNoun.word;
+                spyComponents.cat = newNoun.cat;
+                spyComponents.gender = newNoun.gender;
+                spyComponents.place = this.getRandom(DATABASE.wordBank.places);
+                spyComponents.mod = undefined;
+            }
+        } else {
+            const changeable = [];
+            if (spyComponents.mod) changeable.push('mod');
+            changeable.push('noun');
+            if (spyComponents.place) changeable.push('place');
+
+            const toChange = this.getRandom(changeable);
+
+            if (toChange === 'mod') {
+                const currentNoun = DATABASE.wordBank.nouns.find(n => n.word === spyComponents.noun) || DATABASE.wordBank.nouns[0];
+                const isPart = spyComponents.type === 'part_noun';
+                
+                let pool = isPart ? (currentNoun.part.length > 0 ? currentNoun.part : DATABASE.wordBank.participles) 
+                                  : (currentNoun.adj.length > 0 ? currentNoun.adj : Object.values(DATABASE.wordBank.adjectives).flat());
+                
+                pool = pool.filter(m => m !== spyComponents.mod);
+                
+                if (pool.length > 0) {
+                    spyComponents.mod = this.getRandom(pool);
+                } else {
+                    const allMods = isPart ? DATABASE.wordBank.participles : Object.values(DATABASE.wordBank.adjectives).flat();
+                    const filtered = allMods.filter(m => m !== spyComponents.mod);
+                    spyComponents.mod = this.getRandom(filtered);
+                }
+            } else if (toChange === 'noun') {
+                let differentNouns = DATABASE.wordBank.nouns.filter(n => n.cat !== spyComponents.cat && n.word !== spyComponents.noun);
+                if (differentNouns.length === 0) {
+                    differentNouns = DATABASE.wordBank.nouns.filter(n => n.word !== spyComponents.noun);
+                }
+                const newNoun = this.getRandom(differentNouns);
+                spyComponents.noun = newNoun.word;
+                spyComponents.cat = newNoun.cat;
+                spyComponents.gender = newNoun.gender;
+            } else if (toChange === 'place') {
+                let differentPlaces = DATABASE.wordBank.places.filter(p => p !== spyComponents.place);
+                spyComponents.place = this.getRandom(differentPlaces);
+            }
+        }
+
+        let spyText = this.buildPhrase(spyComponents);
+        
+        if (spyText === normalObj.text) {
+            let differentNouns = DATABASE.wordBank.nouns.filter(n => n.word !== spyComponents.noun);
+            const newNoun = this.getRandom(differentNouns);
+            spyComponents.noun = newNoun.word;
+            spyComponents.cat = newNoun.cat;
+            spyComponents.gender = newNoun.gender;
+            spyText = this.buildPhrase(spyComponents);
+        }
+
+        return spyText;
+    }
+    
+    createRound(mode, playerCount, options = {}) {
+        const difficulty = options.difficulty || 'normal';
+        const spyCardMode = options.spyCardMode || 'spy-only';
+        this.tickCooldowns();
+        let pool = [];
+        let baseItem = null;
+        
+        if (mode === 'locations') {
+            const availableCats = [];
+            if (!this.isCatOnCooldown('geo') && this.isCatEnabled('geo')) availableCats.push('geo');
+            if (!this.isCatOnCooldown('nature') && this.isCatEnabled('nature')) availableCats.push('nature');
+            if (this.isCatEnabled('buildings')) availableCats.push('buildings');
+
+            const preferredGroups = difficulty === 'easy' ? ['city', 'building', 'place'] : difficulty === 'hard' ? ['cave', 'volcano', 'island', 'mountain'] : null;
+            pool = DATABASE.locations.filter(l => 
+                availableCats.includes(l.cat) && 
+                !this.isOnCooldown(l.id) && !ContentHistory.recent('locations').has(l.id) && (!preferredGroups || preferredGroups.includes(l.group))
+            );
+
+            if (pool.length === 0) {
+                pool = DATABASE.locations.filter(l => availableCats.includes(l.cat));
+            }
+            
+            if (pool.length === 0) {
+                this.cooldowns.clear();
+                this.categoryCooldowns.clear();
+                pool = DATABASE.locations.filter(l => this.isCatEnabled(l.cat));
+            }
+
+            baseItem = pool[Math.floor(Math.random() * pool.length)];
+            this.addCooldown(baseItem.id);
+            ContentHistory.remember('locations', baseItem.id);
+            ContentHistory.remember('locations', baseItem.word);
+
+            if (baseItem.cat === 'geo') this.categoryCooldowns.set('geo', 3);
+            else if (baseItem.cat === 'nature') this.categoryCooldowns.set('nature', 3);
+        } else if (mode === 'phrases') {
+            const normalObj = this.generatePhrase(difficulty);
+            const spyText = this.generateSpyVariant(normalObj);
+            
+            let specialRound = 'normal';
+            let spyIndex = -1;
+            const rand = Math.random();
+            if (rand < CONFIG.NO_SPY_CHANCE) specialRound = 'no_spy';
+            else if (rand < CONFIG.NO_SPY_CHANCE + CONFIG.ALL_SPIES_CHANCE) specialRound = 'all_spies';
+            else {
+                specialRound = 'normal';
+                spyIndex = Math.floor(Math.random() * playerCount);
+            }
+
+            const cards = [];
+            if (specialRound === 'no_spy') {
+                for (let i = 0; i < playerCount; i++) cards.push(normalObj.text);
+            } else if (specialRound === 'all_spies') {
+                for (let i = 0; i < playerCount; i++) {
+                    cards.push(spyCardMode === 'spy-only' ? '🕵️ Ты шпион' : this.generatePhrase(difficulty).text);
+                }
+                spyIndex = -2;
+            } else {
+                const cardSpyText = spyCardMode === 'spy-only' ? '🕵️ Ты шпион' : spyText;
+                for (let i = 0; i < playerCount; i++) {
+                    cards.push(i === spyIndex ? cardSpyText : normalObj.text);
+                }
+            }
+
+            ContentHistory.remember('phrases', normalObj.text);
+            ContentHistory.rememberPair('pairs', normalObj.text, spyText);
+            return { 
+                cards, 
+                baseText: normalObj.text, 
+                spyText: spyCardMode === 'spy-only' ? '🕵️ Ты шпион' : spyText,
+                spyIndex, 
+                specialRound,
+                difficulty
+            };
+        } else if (mode === 'situations') {
+            const recentSituations = ContentHistory.recent('situations');
+            pool = DATABASE.situations.filter(s => !this.isOnCooldown(s.id) && !recentSituations.has(s.id) && this.isCatEnabled(s.cat));
+            const targetLength = difficulty === 'easy' ? 55 : difficulty === 'hard' ? 45 : 0;
+            if (targetLength) {
+                const filtered = pool.filter(s => difficulty === 'easy' ? s.normal.length <= targetLength : s.normal.length >= targetLength);
+                if (filtered.length > 0) pool = filtered;
+            }
+            if (pool.length === 0) {
+                this.cooldowns.clear();
+                pool = DATABASE.situations.filter(s => this.isCatEnabled(s.cat));
+            }
+            baseItem = pool[Math.floor(Math.random() * pool.length)];
+            this.addCooldown(baseItem.id);
+            ContentHistory.remember('situations', baseItem.id);
+        }
+        
+        let specialRound = 'normal';
+        let spyIndex = -1;
+        const rand = Math.random();
+        if (rand < CONFIG.NO_SPY_CHANCE) specialRound = 'no_spy';
+        else if (rand < CONFIG.NO_SPY_CHANCE + CONFIG.ALL_SPIES_CHANCE) specialRound = 'all_spies';
+        else {
+            specialRound = 'normal';
+            spyIndex = Math.floor(Math.random() * playerCount);
+        }
+        
+        const baseText = mode === 'locations' ? baseItem.word : baseItem.normal;
+        let spyText = baseText;
+        const cards = [];
+        
+        if (specialRound === 'no_spy') {
+            for (let i = 0; i < playerCount; i++) cards.push(baseText);
+        } else if (specialRound === 'all_spies') {
+            for (let i = 0; i < playerCount; i++) {
+                if (spyCardMode === 'spy-only') {
+                    cards.push('🕵️ Ты шпион');
+                } else {
+                    let randomItem = pool[Math.floor(Math.random() * pool.length)];
+                    if (pool.length > 1) {
+                        while (randomItem.id === baseItem.id || cards.includes(mode === 'locations' ? randomItem.word : randomItem.normal)) {
+                            randomItem = pool[Math.floor(Math.random() * pool.length)];
+                        }
+                    }
+                    this.addCooldown(randomItem.id);
+                    cards.push(mode === 'locations' ? randomItem.word : randomItem.normal);
+                }
+            }
+            spyIndex = -2;
+            spyText = spyCardMode === 'spy-only' ? '🕵️ Ты шпион' : (mode === 'locations' ? (pool.length > 0 ? pool[0].word : baseItem.word) : baseItem.spy);
+        } else {
+            if (mode === 'locations') {
+                const sameGroup = DATABASE.locations.filter(l => 
+                    l.id !== baseItem.id && 
+                    l.group === baseItem.group && 
+                    !this.isOnCooldown(l.id)
+                );
+                const sameCat = DATABASE.locations.filter(l => 
+                    l.id !== baseItem.id && 
+                    l.cat === baseItem.cat && 
+                    !this.isOnCooldown(l.id)
+                );
+                
+                let spyLoc;
+                if (sameGroup.length > 0) {
+                    spyLoc = sameGroup[Math.floor(Math.random() * sameGroup.length)];
+                } else if (sameCat.length > 0) {
+                    spyLoc = sameCat[Math.floor(Math.random() * sameCat.length)];
+                } else {
+                    const anyFromCat = DATABASE.locations.filter(l => l.id !== baseItem.id && l.cat === baseItem.cat);
+                    spyLoc = anyFromCat.length > 0 ? anyFromCat[Math.floor(Math.random() * anyFromCat.length)] : baseItem;
+                }
+                
+                spyText = spyLoc.word;
+                this.addCooldown(spyLoc.id);
+            } else {
+                spyText = baseItem.spy;
+            }
+            if (spyCardMode === 'spy-only') spyText = '🕵️ Ты шпион';
+            
+            for (let i = 0; i < playerCount; i++) {
+                cards.push(i === spyIndex ? spyText : baseText);
+            }
+        }
+        if (mode === 'locations') ContentHistory.rememberPair('pairs', baseText, spyText);
+        
+        return { 
+            cards, 
+            baseText, 
+            spyText, 
+            spyIndex, 
+            specialRound,
+            difficulty
+        };
+    }
+}
+
+class OnlineGenerator {
+    constructor() { this.timeout = 15000; }
+
+    buildLocationPrompt(difficulty, spyCardMode) {
+        const groups = [...new Set(DATABASE.locations.map(item => item.group))];
+        const recent = [...new Set([...ContentHistory.recent('locations'), ...ContentHistory.recent('pairs')])].slice(-8).join('; ');
+        return `Ты генерируешь данные для игры на русском языке. Верни только JSON без Markdown и пояснений.
+GAME MODE: locations
+CATEGORY/GROUPS: ${groups.join(', ')}
+DIFFICULTY: ${difficulty}
+SPY CARD MODE: ${spyCardMode}
+RECENTLY USED: ${recent || 'нет'}
+Формат: {"type":"location","group":"...","normal":"...","spy":"..."}.
+group обязан быть одним из: ${groups.join(', ')}.
+normal и spy должны быть реальными локациями одной группы, а различие должно соответствовать сложности: easy заметное, normal умеренное, hard тонкое. Не используй фантастику, неологизмы, мусор или лишний текст.`;
+    }
+
+    buildPhrasePrompt(difficulty, spyCardMode) {
+        const categories = DATABASE.categories.filter(c => c.enabled).map(c => c.id);
+        const recent = [...ContentHistory.recent('phrases')].slice(-8).join('; ');
+        return `Ты генерируешь данные для игры на русском языке. Верни только JSON без Markdown и пояснений.
+GAME MODE: phrases
+CATEGORY: ${categories.join(', ')}
+DIFFICULTY: ${difficulty}
+SPY CARD MODE: ${spyCardMode}
+RECENTLY USED: ${recent || 'нет'}
+Формат: {"type":"phrase","category":"...","noun":"...","gender":"m|f|n","normalModifier":"...","spyModifier":"..."}.
+category обязан быть одним из: ${categories.join(', ')}. noun должен быть обычным русским существительным. Для easy используй простой короткий вариант, для normal добавь умеренную деталь, для hard используй более тонкую связь. Выбери естественные модификаторы и не допускай ошибок рода.`;
+    }
+
+    buildSituationPrompt(difficulty, spyCardMode) {
+        const categories = DATABASE.categories.filter(c => c.enabled).map(c => c.id);
+        const recent = [...ContentHistory.recent('situations')].slice(-8).join('; ');
+        return `Ты генерируешь данные для игры на русском языке. Верни только JSON без Markdown и пояснений.
+GAME MODE: situations
+CATEGORY: ${categories.join(', ')}
+DIFFICULTY: ${difficulty}
+SPY CARD MODE: ${spyCardMode}
+RECENTLY USED: ${recent || 'нет'}
+Формат: {"type":"situation","category":"...","normal":"...","spy":"..."}.
+category обязан быть одним из: ${categories.join(', ')}. Создай две естественные русские ситуации одной категории. Easy: короткие и понятные, normal: с умеренной деталью, hard: более длинные и близкие по смыслу. Различие должно быть обсуждаемым, без неологизмов и лишнего текста.`;
+    }
+
+    validate(content, mode, difficulty) {
+        const expectedType = mode === 'phrases' ? 'phrase' : mode === 'situations' ? 'situation' : 'location';
+        if (!content || typeof content !== 'object' || content.type !== expectedType) return null;
+        const enabled = new Set(DATABASE.categories.filter(c => c.enabled).map(c => c.id));
+        const text = value => typeof value === 'string' && value.trim().length > 0;
+        if (mode === 'locations') {
+            const groups = new Set(DATABASE.locations.map(item => item.group));
+            if (content.type !== 'location' || !groups.has(content.group) || !text(content.normal) || !text(content.spy)) return null;
+            if (content.normal.trim().toLowerCase() === content.spy.trim().toLowerCase() || content.normal.length > 100 || content.spy.length > 100 || ContentHistory.recent('locations').has(content.normal.trim())) return null;
+            if (ContentHistory.recent('pairs').has(`${content.normal.trim()}|||${content.spy.trim()}`)) return null;
+            return { normal: content.normal.trim(), spy: content.spy.trim(), group: content.group };
+        }
+        if (mode === 'phrases') {
+            if (content.type !== 'phrase' || !enabled.has(content.category) || !text(content.noun) || !['m', 'f', 'n'].includes(content.gender) || !text(content.normalModifier) || !text(content.spyModifier)) return null;
+            const normal = agreeAdj(content.normalModifier.trim(), content.gender) + ' ' + content.noun.trim();
+            const spy = agreeAdj(content.spyModifier.trim(), content.gender) + ' ' + content.noun.trim();
+            if (normal.toLowerCase() === spy.toLowerCase() || normal.length > (difficulty === 'hard' ? 90 : 60) || ContentHistory.recent('phrases').has(normal)) return null;
+            return { normal, spy, category: content.category };
+        }
+        if (content.type !== 'situation' || !enabled.has(content.category) || !text(content.normal) || !text(content.spy) || content.normal.trim() === content.spy.trim() || content.normal.length > 180 || content.spy.length > 180) return null;
+        if (ContentHistory.recent('pairs').has(`${content.normal.trim()}|||${content.spy.trim()}`)) return null;
+        return { normal: content.normal.trim(), spy: content.spy.trim(), category: content.category };
+    }
+
+    async generateRound(mode, playerCount, difficulty, spyCardMode) {
+        const prompt = mode === 'phrases' ? this.buildPhrasePrompt(difficulty, spyCardMode) : mode === 'situations' ? this.buildSituationPrompt(difficulty, spyCardMode) : this.buildLocationPrompt(difficulty, spyCardMode);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), this.timeout);
+        try {
+            const response = await fetch('/api/generate', {
+                method: 'POST',
+                signal: controller.signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ mode, playerCount, difficulty, spyCardMode, history: this.getHistory(mode) })
+            });
+            if (!response.ok) throw new Error(`Generation service HTTP ${response.status}`);
+            const body = await response.json();
+            if (body.fallback) throw new Error('Generation service returned fallback');
+            const content = this.validate(body.content, mode, difficulty);
+            if (!content) throw new Error('Generation service returned invalid content');
+            ContentHistory.remember('pairs', `${content.normal}|||${content.spy}`);
+            if (mode === 'locations') {
+                ContentHistory.remember('locations', content.normal);
+                ContentHistory.remember('locations', content.spy);
+            } else if (mode === 'phrases') ContentHistory.remember('phrases', content.normal);
+            else ContentHistory.remember('situations', content.normal);
+            return this.buildRound(content, mode, playerCount, spyCardMode);
+        } finally {
+            clearTimeout(timeoutId);
+        }
+    }
+
+    getHistory(mode) {
+        const key = mode === 'locations' ? 'locations' : mode === 'phrases' ? 'phrases' : 'situations';
+        return [...ContentHistory.recent(key)].slice(-8);
+    }
+
+    buildRound(content, mode, playerCount, spyCardMode) {
+        const specialRoll = Math.random();
+        const specialRound = specialRoll < CONFIG.NO_SPY_CHANCE ? 'no_spy' : specialRoll < CONFIG.NO_SPY_CHANCE + CONFIG.ALL_SPIES_CHANCE ? 'all_spies' : 'normal';
+        const spyIndex = specialRound === 'no_spy' ? -1 : specialRound === 'all_spies' ? -2 : Math.floor(Math.random() * playerCount);
+        const baseText = content.normal;
+        const spyText = spyCardMode === 'spy-only' ? '🕵️ Ты шпион' : content.spy;
+        const cards = [];
+        for (let i = 0; i < playerCount; i++) {
+            if (specialRound === 'no_spy') cards.push(baseText);
+            else if (specialRound === 'all_spies') cards.push(spyText);
+            else cards.push(i === spyIndex ? spyText : baseText);
+        }
+        return { cards, baseText, spyText, spyIndex, specialRound };
+    }
+}
+
+const Settings = {
+    load() {
+        try {
+            localStorage.removeItem('spy_groq_key');
+            localStorage.removeItem('spy_openrouter_key');
+        } catch (e) {}
+        let players = ["Игрок 1", "Игрок 2", "Игрок 3"];
+        let mode = 'locations';
+        let generationMode = 'offline';
+        let spyCardMode = 'spy-only';
+        let difficulty = 'normal';
+        try {
+            const savedPlayers = localStorage.getItem('spy_players');
+            if (savedPlayers) {
+                const parsed = JSON.parse(savedPlayers);
+                if (Array.isArray(parsed) && parsed.length >= CONFIG.MIN_PLAYERS) players = parsed.slice(0, CONFIG.MAX_PLAYERS);
+            }
+        } catch (e) {}
+        while (players.length < CONFIG.MIN_PLAYERS) players.push(`Игрок ${players.length + 1}`);
+        try {
+            const savedMode = localStorage.getItem('spy_mode');
+            if (savedMode && ['locations', 'phrases', 'situations'].includes(savedMode)) mode = savedMode;
+        } catch (e) {}
+        try {
+            const savedGenerationMode = localStorage.getItem('spy_generation_mode');
+            if (savedGenerationMode === 'online' || savedGenerationMode === 'offline') generationMode = savedGenerationMode;
+        } catch (e) {}
+        try {
+            const savedCats = localStorage.getItem('spy_cats');
+            if (savedCats) {
+                const parsed = JSON.parse(savedCats);
+                if (typeof parsed === 'object' && parsed !== null) {
+                    DATABASE.categories.forEach(c => { if (parsed[c.id] !== undefined) c.enabled = !!parsed[c.id]; });
+                }
+            }
+        } catch (e) {}
+        try {
+            const savedSpyCardMode = localStorage.getItem('spy_spy_card_mode');
+            if (savedSpyCardMode && ['spy-only', 'different-card'].includes(savedSpyCardMode)) spyCardMode = savedSpyCardMode;
+            const savedDifficulty = localStorage.getItem('spy_difficulty');
+            if (savedDifficulty && ['easy', 'normal', 'hard', 'random'].includes(savedDifficulty)) difficulty = savedDifficulty;
+        } catch (e) {}
+        return { players, mode, generationMode, spyCardMode, difficulty };
+    },
+    save(players, mode, generationMode, spyCardMode, difficulty) {
+        try {
+            const catMap = {};
+            DATABASE.categories.forEach(c => catMap[c.id] = c.enabled);
+            localStorage.setItem('spy_cats', JSON.stringify(catMap));
+            localStorage.setItem('spy_players', JSON.stringify(players.slice(0, CONFIG.MAX_PLAYERS)));
+            localStorage.setItem('spy_mode', mode);
+            localStorage.setItem('spy_generation_mode', generationMode);
+            localStorage.setItem('spy_spy_card_mode', spyCardMode);
+            localStorage.setItem('spy_difficulty', difficulty);
+        } catch (e) {}
+    }
+};
+
+const app = {
+    players: [], scores: [], currentRound: 1, currentViewer: 0, gameMode: 'locations', generationMode: 'offline', spyCardMode: 'spy-only', difficulty: 'normal', currentDifficulty: 'normal',
+    roundData: null, timerInterval: null, timeLeft: CONFIG.GAME_TIME, generator: new Generator(), onlineGenerator: new OnlineGenerator(), isCardFlipped: false,
+    init() {
+        const settings = Settings.load();
+        this.players = settings.players;
+        this.gameMode = settings.mode;
+        this.generationMode = settings.generationMode;
+        this.spyCardMode = settings.spyCardMode;
+        this.difficulty = settings.difficulty;
+        this.renderSetup();
+    },
+    showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(id);
+        if (target) requestAnimationFrame(() => target.classList.add('active'));
+        document.getElementById('quit-btn').style.display = (id === 'screen-discussion' || id === 'screen-reveal' || id === 'screen-pass' || id === 'screen-results') ? 'block' : 'none';
+    },
+    goToSetup() { this.renderSetup(); this.showScreen('screen-setup'); },
+    setMode(mode) {
+        this.gameMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-${mode}`).classList.add('active');
+    },
+    setGenerationMode(mode) {
+        this.generationMode = mode;
+        document.querySelectorAll('.generation-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-generation-${mode}`).classList.add('active');
+    },
+    setSpyCardMode(mode) {
+        this.spyCardMode = mode;
+        document.querySelectorAll('[id^="btn-spy-"]').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-${mode}`).classList.add('active');
+    },
+    setDifficulty(difficulty) {
+        this.difficulty = difficulty;
+        document.querySelectorAll('[id^="btn-difficulty-"]').forEach(b => b.classList.remove('active'));
+        document.getElementById(`btn-difficulty-${difficulty}`).classList.add('active');
+    },
+    renderSetup() {
+        this.setMode(this.gameMode);
+        this.setGenerationMode(this.generationMode);
+        this.setSpyCardMode(this.spyCardMode);
+        this.setDifficulty(this.difficulty);
+        const container = document.getElementById('player-list');
+        container.innerHTML = '';
+        this.players.forEach((name, i) => {
+            const row = document.createElement('div'); row.className = 'player-row';
+            row.innerHTML = `<input type="text" class="player-input" value="${this.escapeHtml(name)}" onchange="app.updatePlayer(${i}, this.value)" placeholder="Имя игрока ${i + 1}">
+            ${this.players.length > CONFIG.MIN_PLAYERS ? `<button class="remove-btn" onclick="app.removePlayer(${i})" title="Удалить">×</button>` : ''}`;
+            container.appendChild(row);
+        });
+        const addBtn = document.getElementById('btn-add-player');
+        addBtn.disabled = this.players.length >= CONFIG.MAX_PLAYERS;
+        const grid = document.getElementById('categories-grid'); grid.innerHTML = '';
+        DATABASE.categories.forEach(cat => {
+            const div = document.createElement('div');
+            div.className = `category-item${cat.enabled ? ' selected' : ''}`;
+            div.innerHTML = `<input type="checkbox" id="cat-${cat.id}" ${cat.enabled ? 'checked' : ''}><label for="cat-${cat.id}">${cat.name}</label>`;
+            div.onclick = (e) => {
+                if(e.target.tagName !== 'INPUT') { const cb = div.querySelector('input'); cb.checked = !cb.checked; cat.enabled = cb.checked; div.classList.toggle('selected', cat.enabled); }
+            };
+            div.querySelector('input').onchange = (e) => { cat.enabled = e.target.checked; div.classList.toggle('selected', cat.enabled); };
+            grid.appendChild(div);
+        });
+    },
+    updatePlayer(index, name) { this.players[index] = (name || '').trim() || `Игрок ${index + 1}`; },
+    addPlayer() { if(this.players.length < CONFIG.MAX_PLAYERS) { this.players.push(`Игрок ${this.players.length + 1}`); this.renderSetup(); } },
+    removePlayer(index) { if(this.players.length > CONFIG.MIN_PLAYERS) { this.players.splice(index, 1); this.renderSetup(); } },
+    startGame() {
+        if(!DATABASE.categories.some(c => c.enabled)) { alert('Выберите хотя бы одну категорию!'); return; }
+        Settings.save(this.players, this.gameMode, this.generationMode, this.spyCardMode, this.difficulty);
+        this.scores = new Array(this.players.length).fill(0);
+        this.currentRound = 1;
+        this.generator.clear();
+        this.updateScoreboard();
+        document.getElementById('scoreboard').classList.add('visible');
+        this.startRound();
+    },
+    async startRound() {
+        this.currentDifficulty = this.difficulty === 'random' ? ['easy', 'normal', 'hard'][Math.floor(Math.random() * 3)] : this.difficulty;
+        this.setGenerationStatus(this.generationMode === 'offline' ? '📴 Офлайн' : '🌐 Генерируем...');
+        try {
+            if (this.generationMode === 'offline') throw new Error('Offline mode');
+            this.roundData = await this.onlineGenerator.generateRound(this.gameMode, this.players.length, this.currentDifficulty, this.spyCardMode);
+            this.setGenerationStatus('✓ Онлайн-контент готов');
+        } catch (error) {
+            if (this.generationMode !== 'offline') console.warn('Online generation unavailable, using offline generator', error);
+            this.roundData = this.generator.createRound(this.gameMode, this.players.length, { difficulty: this.currentDifficulty, spyCardMode: this.spyCardMode });
+            this.setGenerationStatus(this.generationMode === 'offline' ? '📴 Офлайн' : '⚡ Онлайн недоступен — используем офлайн');
+        }
+        this.currentViewer = 0; this.isCardFlipped = false;
+        this.prepareReveal();
+        this.showScreen('screen-reveal');
+    },
+    setGenerationStatus(text) {
+        const status = document.getElementById('generation-status');
+        if (status) status.textContent = text;
+    },
+    prepareReveal() {
+        document.getElementById('current-viewer-name').textContent = this.players[this.currentViewer];
+        document.getElementById('card-content').textContent = '...';
+        document.getElementById('card-label').textContent = 'ВАША КАРТОЧКА';
+        document.getElementById('game-card').classList.remove('flipped');
+        document.getElementById('btn-hide-card').style.display = 'none';
+        document.getElementById('flip-hint').style.display = 'block';
+    },
+    flipCard() {
+        if(this.isCardFlipped) return;
+        document.getElementById('game-card').classList.add('flipped');
+        document.getElementById('card-content').textContent = this.roundData.cards[this.currentViewer];
+        this.isCardFlipped = true;
+        document.getElementById('flip-hint').style.display = 'none';
+        setTimeout(() => { document.getElementById('btn-hide-card').style.display = 'block'; }, 650);
+    },
+    nextViewer() {
+        document.getElementById('game-card').classList.remove('flipped');
+        this.isCardFlipped = false;
+        document.getElementById('btn-hide-card').style.display = 'none';
+        if(this.currentViewer < this.players.length - 1) {
+            this.currentViewer++;
+            this.showScreen('screen-pass');
+        } else {
+            this.startDiscussion();
+        }
+    },
+    showNextCard() { this.prepareReveal(); this.showScreen('screen-reveal'); },
+    startDiscussion() {
+        this.showScreen('screen-discussion');
+        this.timeLeft = CONFIG.GAME_TIME;
+        this.updateTimerDisplay();
+        document.getElementById('round-text').textContent = `Раунд ${this.currentRound} из ${CONFIG.TOTAL_ROUNDS}`;
+        document.getElementById('timeout-msg').style.display = 'none';
+        if(this.timerInterval) clearInterval(this.timerInterval);
+        this.timerInterval = setInterval(() => {
+            this.timeLeft--;
+            this.updateTimerDisplay();
+            if(this.timeLeft <= 0) {
+                clearInterval(this.timerInterval); this.timerInterval = null;
+                document.getElementById('timeout-msg').style.display = 'block';
+            }
+        }, 1000);
+    },
+    updateTimerDisplay() {
+        const m = Math.floor(this.timeLeft / 60).toString().padStart(2, '0');
+        const s = (this.timeLeft % 60).toString().padStart(2, '0');
+        const el = document.getElementById('timer');
+        const bar = document.getElementById('timer-bar');
+        el.textContent = `${m}:${s}`;
+        bar.style.width = ((this.timeLeft / CONFIG.GAME_TIME) * 100) + '%';
+        el.classList.remove('warning', 'danger');
+        if(this.timeLeft <= 30) el.classList.add('danger');
+        else if(this.timeLeft <= 120) el.classList.add('warning');
+    },
+    endRound(outcome) {
+        if(this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+        this.applyScoring(outcome);
+        this.updateScoreboard();
+        this.showResults();
+    },
+    applyScoring(outcome) {
+        const pCount = this.players.length;
+        const spyIdx = this.roundData.spyIndex;
+        for(let i=0; i<pCount; i++) {
+            if(outcome === 'caught') { if(spyIdx >= 0 && i !== spyIdx) this.scores[i] += 2; else if(spyIdx === -2) this.scores[i] += 1; }
+            else if(outcome === 'spy_guessed') { this.scores[i] += 1; }
+            else if(outcome === 'spy_wins') { if(spyIdx >= 0 && i === spyIdx) this.scores[i] += 3; else if(spyIdx === -2) this.scores[i] += 2; }
+            else if(outcome === 'no_spy_vote' || outcome === 'all_spies_vote') { this.scores[i] += 1; }
+        }
+    },
+    showResults() {
+        this.showScreen('screen-results');
+        const title = document.getElementById('results-title');
+        const content = document.getElementById('results-content');
+        const badgeContainer = document.getElementById('special-badge-container');
+        badgeContainer.innerHTML = ''; content.innerHTML = '';
+        if(this.roundData.specialRound === 'no_spy') {
+            title.textContent = 'Раскрытие';
+            badgeContainer.innerHTML = '<div class="special-round-badge no-spy">✅ Шпиона не было!</div>';
+            content.innerHTML = `<div class="results-grid"><div class="result-card"><h4>У всех было</h4><p>${this.escapeHtml(this.roundData.baseText)}</p></div></div>`;
+        } else if(this.roundData.specialRound === 'all_spies') {
+            title.textContent = 'Раскрытие';
+            badgeContainer.innerHTML = '<div class="special-round-badge all-spies">👥 Все шпионы!</div>';
+            let html = '<div class="results-grid">';
+            this.players.forEach((p, i) => { html += `<div class="result-card"><h4>${this.escapeHtml(p)}</h4><p>${this.escapeHtml(this.roundData.cards[i])}</p></div>`; });
+            content.innerHTML = html + '</div>';
+        } else {
+            const spyName = this.players[this.roundData.spyIndex];
+            title.textContent = 'Раскрытие';
+            content.innerHTML = `<div class="spy-reveal"><h3>Шпионом был</h3><div class="spy-name">${this.escapeHtml(spyName)}</div></div>
+            <div class="results-grid">
+            <div class="result-card"><h4>🙂 Мирные жители</h4><p>${this.escapeHtml(this.roundData.baseText)}</p></div>
+            <div class="result-card"><h4>🕵️ Шпион</h4><p>${this.escapeHtml(this.roundData.spyText)}</p></div>
+            </div>`;
+        }
+        document.getElementById('btn-next-round').textContent = this.currentRound >= CONFIG.TOTAL_ROUNDS ? 'Посмотреть результаты' : 'Следующий раунд';
+    },
+    nextRound() {
+        if(this.currentRound < CONFIG.TOTAL_ROUNDS) { this.currentRound++; this.startRound(); }
+        else { this.showGameOver(); }
+    },
+    showGameOver() {
+        this.showScreen('screen-gameover');
+        document.getElementById('scoreboard').classList.remove('visible');
+        document.getElementById('quit-btn').style.display = 'none';
+        const container = document.getElementById('final-scores'); container.innerHTML = '';
+        const ranked = this.players.map((name, i) => ({ name, score: this.scores[i] })).sort((a, b) => b.score - a.score);
+        const maxScore = ranked[0].score;
+        ranked.forEach((p, i) => {
+            const isWinner = p.score === maxScore && p.score > 0;
+            const row = document.createElement('div');
+            row.className = `score-row${isWinner ? ' winner' : ''}`;
+            row.innerHTML = `<span class="score-rank">#${i + 1}</span><span class="score-player-name">${this.escapeHtml(p.name)}</span><span class="score-final">${p.score}</span>`;
+            container.appendChild(row);
+        });
+    },
+    resetGame() {
+        if(this.timerInterval) { clearInterval(this.timerInterval); this.timerInterval = null; }
+        document.getElementById('scoreboard').classList.remove('visible');
+        this.showScreen('screen-intro');
+    },
+    updateScoreboard() {
+        const sb = document.getElementById('scoreboard'); sb.innerHTML = '';
+        this.players.forEach((p, i) => {
+            const div = document.createElement('div'); div.className = 'player-score';
+            div.innerHTML = `<span class="score-name">${this.escapeHtml(p)}</span><span class="score-value">${this.scores[i] || 0}</span>`;
+            sb.appendChild(div);
+        });
+    },
+    showQuitModal() { document.getElementById('quit-modal').classList.add('active'); },
+    hideQuitModal() { document.getElementById('quit-modal').classList.remove('active'); },
+    forceQuit() { this.hideQuitModal(); if(this.timerInterval) clearInterval(this.timerInterval); this.showGameOver(); },
+    escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+};
+
+window.addEventListener('DOMContentLoaded', () => app.init());
+</script>
+</body>
+</html>
